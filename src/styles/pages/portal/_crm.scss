@@ -1191,94 +1191,182 @@
 }
 
 // ---------------------------------------------------------------- Packages: Growth and Premium as tabs
-// The two packages as a pricing switch: each tab shows its name and price; the picked one lifts and turns violet.
+// The packages as a wide pricing switch: each tab shows its name and price. A highlight in the picked package's
+// gradient slides behind it when the client switches, changing color on the way, with a sweep of light.
+// Registered so the highlight's colors blend from one package to the next instead of jumping.
+@property --tier-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7c3aed;
+}
+
+@property --tier-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4338ca;
+}
+
 .crm-tiers {
+  --tier-gap: 8px;
+  --tier-pad: 8px;
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(var(--tier-n, 2), minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--tier-gap);
   width: 100%;
-  max-width: 760px;
-  margin: 10px auto 0;
-  padding: 6px;
-  border: 1px solid rgba(124, 77, 255, 0.16);
-  border-radius: 20px;
-  background: rgba(124, 77, 255, 0.05);
+  max-width: 1080px;
+  margin: 12px auto 0;
+  container: crm-tiers / inline-size;
+  padding: var(--tier-pad);
+  border: 1px solid var(--tier-line);
+  border-radius: 22px;
+  background: linear-gradient(135deg, var(--tier-soft), rgba(255, 255, 255, 0.7) 55%, var(--tier-soft));
+  transition:
+    background 0.35s ease,
+    border-color 0.35s ease;
 
-  &__tab {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    padding: 14px 18px;
-    border: 1px solid transparent;
-    border-radius: 15px;
-    background: transparent;
-    text-align: left;
-    cursor: pointer;
+  // Growth, Premium and the upgrade from Growth (for clients who have Growth).
+  &--3 {
+    max-width: 1180px;
+  }
+
+  // Stacked on small screens: the highlight slides up and down instead.
+  @include down(sm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &--3 {
+    @include down(md) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__glide {
+    position: absolute;
+    top: var(--tier-pad);
+    left: var(--tier-pad);
+    width: calc((100% - 2 * var(--tier-pad) - (var(--tier-n) - 1) * var(--tier-gap)) / var(--tier-n));
+    height: calc(100% - 2 * var(--tier-pad));
+    overflow: hidden;
+    border-radius: 16px;
+    background:
+      radial-gradient(260px 130px at 100% 0%, var(--tier-glow), transparent 70%),
+      linear-gradient(135deg, var(--tier-1), var(--tier-2));
+    box-shadow: 0 16px 34px -12px var(--tier-1);
+    transform: translateX(calc(var(--tier-i) * (100% + var(--tier-gap))));
     transition:
-      background 0.18s ease,
-      border-color 0.18s ease,
-      box-shadow 0.18s ease;
+      transform 0.5s cubic-bezier(0.65, 0, 0.25, 1),
+      --tier-1 0.5s ease,
+      --tier-2 0.5s ease,
+      box-shadow 0.5s ease;
+    pointer-events: none;
 
-    &:hover {
-      background: rgba(255, 255, 255, 0.7);
+    // A slow drifting shine, so the picked tab feels alive.
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(closest-side, rgba(255, 255, 255, 0.22), transparent);
+      animation: crm-tier-drift 7s ease-in-out infinite alternate;
     }
 
-    &:focus-visible {
-      outline: 2px solid $violet-soft;
-      outline-offset: 2px;
-    }
-
-    &[aria-selected="true"] {
-      border-color: rgba(124, 77, 255, 0.28);
-      background: $white;
-      box-shadow: 0 10px 26px rgba(124, 77, 255, 0.14);
+    @at-root .crm-tiers--3 & {
+      @include down(md) {
+        width: calc(100% - 2 * var(--tier-pad));
+        height: calc((100% - 2 * var(--tier-pad) - (var(--tier-n) - 1) * var(--tier-gap)) / var(--tier-n));
+        transform: translateY(calc(var(--tier-i) * (100% + var(--tier-gap))));
+      }
     }
 
     @include down(sm) {
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 12px;
+      width: calc(100% - 2 * var(--tier-pad));
+      height: calc((100% - 2 * var(--tier-pad) - (var(--tier-n) - 1) * var(--tier-gap)) / var(--tier-n));
+      transform: translateY(calc(var(--tier-i) * (100% + var(--tier-gap))));
     }
+  }
+
+  // A band of light that sweeps across once each time a tab is picked (it restarts on every switch).
+  &__sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+    transform: translateX(-110%);
+    animation: crm-tier-sheen 0.9s 0.25s ease-out forwards;
+  }
+
+  &__tab {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 18px 22px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.72);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background 0.3s ease,
+      border-color 0.3s ease;
+
+    &:hover {
+      border-color: var(--tier-line);
+      background: $white;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--tier-1);
+      outline-offset: 2px;
+    }
+
+    // The picked tab is see-through, so the highlight sliding underneath shows.
+    &[aria-selected="true"] {
+      border-color: transparent;
+      background: transparent;
+    }
+
   }
 
   &__radio {
     @include center;
     flex: none;
-    width: 20px;
-    height: 20px;
-    border: 2px solid rgba(124, 77, 255, 0.3);
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--tier-line);
     border-radius: 50%;
     color: transparent;
-    transition: all 0.18s ease;
+    transition: all 0.3s ease;
 
     [aria-selected="true"] > & {
-      border-color: $violet-soft;
-      color: $white;
-      background: $violet-soft;
+      border-color: $white;
+      color: var(--tier-1);
+      background: $white;
     }
   }
 
   &__text {
-    @include stack(2px);
+    @include stack(3px);
     flex: 1;
     min-width: 0;
   }
 
   &__name {
     @include cluster(8px);
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 800;
     letter-spacing: -0.01em;
     color: $ink;
+    transition: color 0.3s ease;
   }
 
   // Sits on the tab's top edge, like a "most popular" badge.
   &__tag {
     position: absolute;
     top: -9px;
-    right: 16px;
+    right: 18px;
     padding: 2px 8px;
     border: 1px solid $peach-strong;
     border-radius: $radius-pill;
@@ -1290,34 +1378,101 @@
   }
 
   &__kind {
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
     color: $muted-light;
+    transition: color 0.3s ease;
   }
 
   &__price {
-    @include stack(2px);
+    @include stack(3px);
     align-items: flex-end;
     font-family: $font-mono;
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 800;
     letter-spacing: -0.02em;
     color: $ink;
+    transition: color 0.3s ease;
 
     small {
       font-family: $font-sans;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
       letter-spacing: 0;
       color: $muted-light;
       white-space: nowrap;
+      transition: color 0.3s ease;
+    }
+  }
+
+  [aria-selected="true"] > &__text &__name,
+  [aria-selected="true"] > &__text &__kind,
+  [aria-selected="true"] > &__price,
+  [aria-selected="true"] > &__price small {
+    color: $white;
+  }
+
+  [aria-selected="true"] > &__text &__kind,
+  [aria-selected="true"] > &__price small {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__glide {
+      transition: none;
+
+      &::before {
+        animation: none;
+      }
     }
 
-    @include down(sm) {
-      align-items: flex-start;
-      width: 100%;
-      padding-left: 28px;
+    &__sheen {
+      display: none;
     }
+  }
+}
+
+// When the switch is too narrow for a tab's name and price side by side, the price drops under the name.
+@container crm-tiers (max-width: 640px) {
+  .crm-tiers__tab {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 14px 16px;
+  }
+
+  .crm-tiers__price {
+    align-items: flex-start;
+    width: 100%;
+    padding-left: 34px;
+  }
+}
+
+@container crm-tiers (max-width: 1000px) {
+  .crm-tiers--3 .crm-tiers__tab {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 16px 18px;
+  }
+
+  .crm-tiers--3 .crm-tiers__price {
+    align-items: flex-start;
+    width: 100%;
+    padding-left: 34px;
+  }
+}
+
+@keyframes crm-tier-sheen {
+  to {
+    transform: translateX(110%);
+  }
+}
+
+@keyframes crm-tier-drift {
+  from {
+    transform: translate(-20%, -10%);
+  }
+  to {
+    transform: translate(25%, 15%);
   }
 }
 
@@ -1819,6 +1974,16 @@
   --tier-ink: #0e7490;
 }
 
+// The upgrade runs from Growth's teal to Premium's violet.
+.crm-tier--upgrade {
+  --tier-1: #0891b2;
+  --tier-2: #7c3aed;
+  --tier-glow: rgba(251, 146, 60, 0.45);
+  --tier-soft: rgba(99, 102, 241, 0.1);
+  --tier-line: rgba(99, 102, 241, 0.3);
+  --tier-ink: #4f46e5;
+}
+
 .crm-tier--custom {
   --tier-1: #7c3aed;
   --tier-2: #4338ca;
@@ -1826,50 +1991,6 @@
   --tier-soft: rgba(124, 77, 255, 0.1);
   --tier-line: rgba(124, 77, 255, 0.3);
   --tier-ink: #6d28d9;
-}
-
-.crm-tiers {
-  border-color: var(--tier-line);
-  background: linear-gradient(135deg, var(--tier-soft), rgba(255, 255, 255, 0.6) 55%, var(--tier-soft));
-  transition: background 0.25s ease, border-color 0.25s ease;
-
-  .crm-tiers__tab {
-    background: rgba(255, 255, 255, 0.75);
-    border-color: rgba(255, 255, 255, 0.9);
-
-    &:hover {
-      background: $white;
-      border-color: var(--tier-line);
-    }
-  }
-
-  .crm-tiers__radio {
-    border-color: var(--tier-line);
-  }
-
-  .crm-tiers__tab[aria-selected="true"] {
-    border-color: transparent;
-    background:
-      radial-gradient(240px 120px at 100% 0%, var(--tier-glow), transparent 70%),
-      linear-gradient(135deg, var(--tier-1), var(--tier-2));
-    box-shadow: 0 14px 30px -10px var(--tier-1);
-
-    .crm-tiers__name,
-    .crm-tiers__price {
-      color: $white;
-    }
-
-    .crm-tiers__kind,
-    .crm-tiers__price small {
-      color: rgba(255, 255, 255, 0.78);
-    }
-
-    .crm-tiers__radio {
-      border-color: $white;
-      color: var(--tier-1);
-      background: $white;
-    }
-  }
 }
 
 .crm-pkg {

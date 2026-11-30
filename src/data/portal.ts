@@ -39,8 +39,11 @@ export const PORTAL_TAB_ALIASES: Record<string, PortalTab> = { va: "team", invoi
 export type FunnelStatus = "live" | "build" | "pay" | "queued" | "quote";
 export type FunnelTypeKey = "lead" | "booking" | "webinar" | "sales" | "membership" | "custom";
 export type FunnelPackageKey = "foundation" | "bundle" | "vip";
-/** "growth" (Growth CRM) and "custom" (Premium CRM, which was called Custom CRM) are offered; "simple" only on older requests. */
-export type CrmPackageKey = "simple" | "growth" | "custom";
+/**
+ * "growth" (Growth CRM) and "custom" (Premium CRM, which was called Custom CRM) are offered; "upgrade" takes a client with
+ * a Growth CRM to Premium; "simple" only on older requests.
+ */
+export type CrmPackageKey = "simple" | "growth" | "custom" | "upgrade";
 
 /** What the client fills in when requesting a funnel (the API's FunnelRequestIn, minus the name). */
 export type FunnelRequestDetails = {
@@ -450,30 +453,64 @@ export const STRATEGY_CALL_URL = "https://app.gocwgl.com/book/gocwgl-strategy-ca
 /** The CRM packages clients can request (gocwgl.com/pricing/crm). Simple CRM is no longer offered; older Simple requests keep their label. */
 export const OFFERED_CRM_PACKAGES: Array<"growth" | "custom"> = ["growth", "custom"];
 
-/** How a client pays for a CRM build: once, or over 6 or 12 monthly payments. Same as the API's CRM_PACKAGE_PLANS. */
+/**
+ * Whether to offer this client the upgrade from Growth to Premium (the API checks the same): they've made their first
+ * Growth payment (in full or the down payment), and don't have Premium yet (a Premium CRM with a payment made) or an
+ * upgrade they asked for already. Declined requests don't count.
+ */
+export const canUpgradeCrm = (requests: Array<{ package: string; status: string; paymentsPaid: number }>) => {
+  const live = requests.filter((r) => r.status !== "declined");
+  const premium = live.some((r) => r.package === "upgrade" || (r.package === "custom" && r.paymentsPaid > 0));
+  return !premium && live.some((r) => r.package === "growth" && r.paymentsPaid > 0);
+};
+
+/**
+ * How a client pays for a CRM build: once, or a down payment then 6 or 12 monthly payments. Same as the API's
+ * CRM_PACKAGE_PLANS. `payments` counts every invoice (the down payment is the first); `paymentCents` is the monthly
+ * amount (the whole price for a one-time payment).
+ */
 export type CrmPaymentPlanKey = CrmPaymentPlan;
-export type CrmPaymentPlanOption = { key: CrmPaymentPlanKey; label: string; payments: number; paymentCents: number };
-const CRM_PLANS: Record<"growth" | "custom", CrmPaymentPlanOption[]> = {
-  growth: [
-    { key: "one_time", label: "One-time payment", payments: 1, paymentCents: 850_000 },
-    { key: "12_months", label: "12-month plan", payments: 12, paymentCents: 79_700 },
-    { key: "6_months", label: "6-month plan", payments: 6, paymentCents: 152_700 },
-  ],
-  custom: [
-    { key: "one_time", label: "One-time payment", payments: 1, paymentCents: 1_500_000 },
-    { key: "12_months", label: "12-month plan", payments: 12, paymentCents: 139_700 },
-    { key: "6_months", label: "6-month plan", payments: 6, paymentCents: 269_700 },
-  ],
+export type CrmPaymentPlanOption = {
+  key: CrmPaymentPlanKey;
+  label: string;
+  payments: number;
+  months: number;
+  downCents: number;
+  paymentCents: number;
+  totalCents: number;
+};
+const oneTime = (cents: number): CrmPaymentPlanOption => ({
+  key: "one_time", label: "One-time payment", payments: 1, months: 0, downCents: 0, paymentCents: cents, totalCents: cents,
+});
+const monthly = (key: CrmPaymentPlanKey, months: 6 | 12, paymentCents: number, downCents = 0): CrmPaymentPlanOption => ({
+  key, label: `${months}-month plan`, payments: months + (downCents ? 1 : 0), months, downCents, paymentCents,
+  totalCents: downCents + months * paymentCents,
+});
+/** What a client can pick now. */
+const CRM_PLANS: Record<"growth" | "custom" | "upgrade", CrmPaymentPlanOption[]> = {
+  growth: [oneTime(850_000), monthly("6_months_down", 6, 85_000, 340_000), monthly("12_months_down", 12, 42_500, 340_000)],
+  custom: [oneTime(1_500_000), monthly("6_months_down", 6, 150_000, 600_000), monthly("12_months_down", 12, 75_000, 600_000)],
+  upgrade: [oneTime(650_000), monthly("6_months_down", 6, 65_000, 260_000), monthly("12_months_down", 12, 32_500, 260_000)],
+};
+/** The older equal-payment plans (no down payment): no longer offered; requests made on them keep these amounts. */
+const OLD_CRM_PLANS: Partial<Record<string, CrmPaymentPlanOption[]>> = {
+  growth: [monthly("6_months", 6, 152_700), monthly("12_months", 12, 79_700)],
+  custom: [monthly("6_months", 6, 269_700), monthly("12_months", 12, 139_700)],
 };
 /** A package's payment options (Simple CRM was one-time only, at its own price). */
 export const crmPlansFor = (pkg: string | undefined): CrmPaymentPlanOption[] =>
-  pkg === "growth" || pkg === "custom"
-    ? CRM_PLANS[pkg]
-    : [{ key: "one_time", label: "One-time payment", payments: 1, paymentCents: CRM_PACKAGES.simple.priceCents }];
+  pkg === "growth" || pkg === "custom" || pkg === "upgrade" ? CRM_PLANS[pkg] : [oneTime(CRM_PACKAGES.simple.priceCents)];
 export const crmPlanOf = (key: string | undefined, pkg: string | undefined = "custom") => {
   const plans = crmPlansFor(pkg);
-  return plans.find((p) => p.key === key) ?? plans[0];
+  return [...plans, ...(OLD_CRM_PLANS[pkg ?? ""] ?? [])].find((p) => p.key === key) ?? plans[0];
 };
+/** What payment `n` of a plan is (1 = the first: the down payment, when there is one). */
+export const crmPaymentCents = (o: CrmPaymentPlanOption, n: number) => (o.downCents && n === 1 ? o.downCents : o.paymentCents);
+/** "$3,400 down + $850/month for 6 months", or "$8,500" for a one-time payment. */
+export const crmPlanSummary = (o: CrmPaymentPlanOption, cents: (n: number) => string) =>
+  o.payments === 1
+    ? cents(o.paymentCents)
+    : `${o.downCents ? `${cents(o.downCents)} down + ` : ""}${cents(o.paymentCents)}/month for ${o.months} months`;
 
 type CrmPackageCopy = {
   label: string;
@@ -641,6 +678,20 @@ export const CRM_PACKAGES: Record<CrmPackageKey, CrmPackageCopy> = {
     audience:
       "For established coaching companies, growing consulting firms, multi-coach organizations, businesses with several teams, and coaches or consultants selling online courses or memberships.",
     timeline: "About 12–15 weeks",
+    includes: PREMIUM_GROUPS.flatMap((g) => g.items),
+    groups: PREMIUM_GROUPS,
+    groupsLead: "Everything in Growth, plus:",
+    limits:
+      "Premium is a starting point for advanced work, not unlimited development: how many modules, integrations, automations and courses, and the size of your data move, are set in your blueprint and quote.",
+    note: FEATURE_NOTE,
+  },
+  upgrade: {
+    label: "Upgrade to Premium",
+    priceCents: 650_000,
+    kind: "From your Growth CRM",
+    tagline: "Turn the Growth CRM you already have into Premium. You pay only the difference.",
+    audience: "For clients with a Growth CRM who need advanced automation, custom modules or a course platform.",
+    timeline: "Set on your discovery call",
     includes: PREMIUM_GROUPS.flatMap((g) => g.items),
     groups: PREMIUM_GROUPS,
     groupsLead: "Everything in Growth, plus:",
@@ -843,7 +894,7 @@ export const CRM_FAQ = [
   },
   {
     q: "How do I pay?",
-    a: "You choose when you request. Growth: $8,500 at once, $797 a month for 12 months ($9,564 in total) or $1,527 a month for 6 months ($9,162 in total). Premium: $15,000 at once, $1,397 a month for 12 months ($16,764 in total) or $2,697 a month for 6 months ($16,182 in total). Nothing is billed until you approve the quote; on a monthly plan you get one invoice per payment, in Invoices.",
+    a: "You choose when you request. Growth: $8,500 at once, or $3,400 down then $850 a month for 6 months or $425 a month for 12 months. Premium: $15,000 at once, or $6,000 down then $1,500 a month for 6 months or $750 a month for 12 months. Already on Growth? Once your first Growth payment is made, you can upgrade to Premium for the difference: $6,500 at once, or $2,600 down then $650 a month for 6 months or $325 a month for 12 months. Every plan adds up to the same price as paying at once. Nothing is billed until you approve the quote; on a monthly plan you get one invoice per payment, in Invoices.",
   },
 ];
 

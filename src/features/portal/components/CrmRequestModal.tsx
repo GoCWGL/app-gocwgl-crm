@@ -2,13 +2,14 @@
 
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button, Field, FormError, Icon, IconTile, Input, Modal, Textarea, buttonClass } from "@/components/ui";
-import { CRM_BOOKING_URL, CRM_PACKAGES, OFFERED_CRM_PACKAGES, crmPlanOf, crmPlansFor, type CrmPaymentPlanKey } from "@/data/portal";
+import { CRM_BOOKING_URL, CRM_PACKAGES, crmPlanOf, crmPlanSummary, crmPlansFor, type CrmPaymentPlanKey } from "@/data/portal";
 import { formatCents } from "@/utils/format/money";
+import type { CrmRequestIn } from "@/utils/api/models";
 import { useCreateCrmRequest } from "@/utils/hooks/useDelivery";
 import { PaymentNotes } from "./PayConfirmModal";
 
-const PACKAGE_KEYS = OFFERED_CRM_PACKAGES;
-type CrmOffer = (typeof OFFERED_CRM_PACKAGES)[number];
+/** What a client can request: Growth, Premium, or (with a Growth CRM) the upgrade from Growth to Premium. */
+type CrmOffer = "growth" | "custom" | "upgrade";
 
 /** Portals a CRM can have (who logs in): the name saved, and who it's for. */
 const PORTAL_OPTIONS = [
@@ -50,6 +51,7 @@ type Step = "edit" | "review" | "saved";
 export function CrmRequestModal({
   initialPlan = "one_time",
   initialPackage = "growth",
+  canUpgrade = false,
   onClose,
   onRequested,
 }: {
@@ -57,6 +59,8 @@ export function CrmRequestModal({
   initialPlan?: CrmPaymentPlanKey;
   /** The package they tapped Request on. */
   initialPackage?: CrmOffer;
+  /** They pay for Growth and don't have Premium: the upgrade to Premium is offered too. */
+  canUpgrade?: boolean;
   onClose: () => void;
   onRequested: () => void;
 }) {
@@ -69,6 +73,7 @@ export function CrmRequestModal({
   const [portals, setPortals] = useState<string[]>(["Admin"]);
   const [menus, setMenus] = useState<string[]>([]);
   const [tried, setTried] = useState(false);
+  const packageKeys: CrmOffer[] = canUpgrade ? ["growth", "custom", "upgrade"] : ["growth", "custom"];
   const p = CRM_PACKAGES[pkg];
   const plan = crmPlanOf(planKey, pkg);
   const price = plan.payments > 1 ? planPrice(plan) : formatCents(p.priceCents);
@@ -95,7 +100,8 @@ export function CrmRequestModal({
     // Open the tab during the click: browsers block tabs opened after the request comes back.
     const tab = window.open("", "_blank");
     create.mutate(
-      { package: pkg, paymentPlan: plan.key, name: name.trim(), goal: goal.trim(), menus, portals },
+      // crmPlansFor only lists the plans offered now, so the older plan keys never get here.
+      { package: pkg, paymentPlan: plan.key as CrmRequestIn["paymentPlan"], name: name.trim(), goal: goal.trim(), menus, portals },
       {
         onSuccess: () => {
           if (!tab) return setStep("saved");
@@ -161,7 +167,7 @@ export function CrmRequestModal({
         <>
           <span className="kicker">01 · WHICH CRM</span>
           <div className="option-grid" role="radiogroup" aria-label="CRM package">
-            {PACKAGE_KEYS.map((key) => {
+            {packageKeys.map((key) => {
               const option = CRM_PACKAGES[key];
               return (
                 <button key={key} type="button" role="radio" aria-checked={pkg === key} className="option-card" onClick={() => setPkg(key)}>
@@ -180,11 +186,15 @@ export function CrmRequestModal({
           <div className="option-grid" role="radiogroup" aria-label="Payment option">
             {crmPlansFor(pkg).map((o) => (
               <button key={o.key} type="button" role="radio" aria-checked={plan.key === o.key} className="option-card" onClick={() => setPlanKey(o.key)}>
-                <span className="option-card__head">{o.payments > 1 ? `${formatCents(o.paymentCents)} / month` : formatCents(o.paymentCents)}</span>
+                <span className="option-card__head">
+                  {o.payments > 1 ? `${formatCents(o.downCents)} down + ${formatCents(o.paymentCents)} / month` : formatCents(o.paymentCents)}
+                </span>
                 <span className="option-card__desc">
                   {o.payments > 1
-                    ? `${o.label}: ${o.payments} monthly payments, ${formatCents(o.paymentCents * o.payments)} in total.`
-                    : "One payment for the whole build."}
+                    ? `${o.label}: ${formatCents(o.downCents)} down, then ${o.months} monthly payments. ${formatCents(o.totalCents)} in total.`
+                    : pkg === "upgrade"
+                      ? "One payment for the upgrade."
+                      : "One payment for the whole build."}
                 </span>
               </button>
             ))}
@@ -321,9 +331,8 @@ export function CrmRequestModal({
   );
 }
 
-/** "$1,397 a month for 12 months ($16,764 in total)" */
-const planPrice = (o: { payments: number; paymentCents: number }) =>
-  `${formatCents(o.paymentCents)} a month for ${o.payments} months (${formatCents(o.paymentCents * o.payments)} in total)`;
+/** "$6,000 down + $750/month for 12 months ($15,000 in total)" */
+const planPrice = (o: Parameters<typeof crmPlanSummary>[0]) => `${crmPlanSummary(o, formatCents)} (${formatCents(o.totalCents)} in total)`;
 
 /** A chip for something the client typed, with a button to remove it. */
 function RemovableChip({ label, onRemove }: { label: string; onRemove: () => void }) {

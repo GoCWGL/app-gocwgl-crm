@@ -11324,10 +11324,12 @@ export interface components {
         CrmPackage: "simple" | "growth" | "custom";
         /**
          * CrmPaymentPlan
-         * @description How a client pays for a Growth or Premium CRM: once, or over 6 or 12 monthly payments.
+         * @description How a client pays for a CRM: once, or a down payment then 6 or 12 monthly payments.
+         *     SIX_MONTHS and TWELVE_MONTHS are the older plans (equal payments, no down payment): no longer offered, and
+         *     requests made on them keep their amounts.
          * @enum {string}
          */
-        CrmPaymentPlan: "one_time" | "6_months" | "12_months";
+        CrmPaymentPlan: "one_time" | "6_months_down" | "12_months_down" | "6_months" | "12_months";
         /**
          * CrmProgress
          * @description How far the referred client is with a CRM. The bonus is earned at PAID.
@@ -11343,9 +11345,13 @@ export interface components {
              * Package
              * @enum {string}
              */
-            package: "growth" | "custom";
-            /** @default one_time */
-            paymentPlan?: components["schemas"]["CrmPaymentPlan"];
+            package: "growth" | "custom" | "upgrade";
+            /**
+             * Paymentplan
+             * @default one_time
+             * @enum {string}
+             */
+            paymentPlan?: "one_time" | "6_months_down" | "12_months_down";
             /** Name */
             name: string;
             /** Goal */

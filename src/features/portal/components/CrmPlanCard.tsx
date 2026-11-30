@@ -51,7 +51,7 @@ export function CrmPlanCard() {
           </span>
           <div className="stack stack--2 u-grow">
             <span className="text-strong">No CRM plan yet</span>
-            <span className="text-small">Pick Growth or Premium, and pay once or over 6 or 12 months.</span>
+            <span className="text-small">Pick Growth or Premium, and pay once or a down payment then 6 or 12 months.</span>
           </div>
           <Button variant="primary" size="sm" onClick={() => open("packages")}>
             See CRM packages
@@ -64,7 +64,7 @@ export function CrmPlanCard() {
 
   const key = (request?.package ?? "") as CrmPackageKey;
   const pkg = CRM_PACKAGES[key];
-  const tier = key === "growth" || key === "custom" ? key : "custom";
+  const tier = key === "growth" ? key : "custom";
   const plan = request ? crmPlanOf(request.paymentPlan, request.package) : null;
   const monthly = !!plan && plan.payments > 1;
   const stage = stageOf(request, build);
@@ -91,7 +91,13 @@ export function CrmPlanCard() {
           <dt>Payment</dt>
           <dd>
             {plan ? (monthly ? `${formatCents(plan.paymentCents)}/month` : formatCents(plan.paymentCents)) : "Set on your invoice"}
-            <small>{plan ? (monthly ? `${plan.label} · ${formatCents(plan.paymentCents * plan.payments)} in total` : "One-time payment") : ""}</small>
+            <small>
+              {plan
+                ? monthly
+                  ? `${plan.label}${plan.downCents ? ` · ${formatCents(plan.downCents)} down` : ""} · ${formatCents(plan.totalCents)} in total`
+                  : "One-time payment"
+                : ""}
+            </small>
           </dd>
         </div>
         <div className="crm-plan-card__fact">

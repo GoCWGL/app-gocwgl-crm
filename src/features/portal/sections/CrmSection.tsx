@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import { siHubspot, siZoho } from "simple-icons";
 import { GHL_MARK } from "../lib/crmLogos";
 import { Badge, Button, Icon, LoadState, SegmentedControl, TabBar, type TabOption } from "@/components/ui";
@@ -17,7 +17,9 @@ import {
   CRM_WHY_OWN,
   OFFERED_CRM_PACKAGES,
   crmPlanOf,
+  crmPlanSummary,
   crmPlansFor,
+  canUpgradeCrm,
   type CrmPackageKey,
   type CrmPaymentPlanKey,
 } from "@/data/portal";
@@ -35,8 +37,11 @@ import { PayConfirmModal } from "../components/PayConfirmModal";
 import { usePortal } from "../state/PortalContext";
 import { useShowPackages } from "../lib/vaAccess";
 
-const PACKAGE_KEYS = OFFERED_CRM_PACKAGES;
 type CrmOffer = (typeof OFFERED_CRM_PACKAGES)[number];
+/** What a client can request: a package, or (with a Growth CRM) the upgrade to Premium. */
+type CrmChoice = CrmOffer | "upgrade";
+/** The package tabs: Growth and Premium, plus the upgrade for clients paying for Growth who don't have Premium. */
+const packageKeys = (canUpgrade: boolean): CrmChoice[] => (canUpgrade ? [...OFFERED_CRM_PACKAGES, "upgrade"] : OFFERED_CRM_PACKAGES);
 
 type CrmTab = "builds" | "packages" | "progress" | "revisions" | "features";
 
@@ -172,7 +177,7 @@ function CrmRequestRow({ request: r, readOnly }: { request: ClientCrmRequestOut;
         <span className="text-small">
           Requested {formatShort(r.createdAt)} ·{" "}
           {r.paymentsTotal > 1 &&
-            `${crmPlanOf(r.paymentPlan, r.package).label}, ${formatCents(crmPlanOf(r.paymentPlan, r.package).paymentCents)} a month · ${r.paymentsPaid} of ${r.paymentsTotal} payments made · `}
+            `${crmPlanOf(r.paymentPlan, r.package).label}, ${crmPlanSummary(crmPlanOf(r.paymentPlan, r.package), formatCents)} · ${r.paymentsPaid} of ${r.paymentsTotal} payments made · `}
           {inv
             ? `Invoice ${inv.number} · ${formatCents(inv.totalCents)}${inv.paidAt ? ` · paid ${formatShort(inv.paidAt)}` : inv.dueDate ? ` · due ${formatShort(inv.dueDate)}` : ""}`
             : r.status === "contacted"
@@ -214,16 +219,18 @@ function CrmRequestRow({ request: r, readOnly }: { request: ClientCrmRequestOut;
  */
 function CrmPackages({ onRequested }: { onRequested: () => void }) {
   const { readOnly } = usePortal();
-  const [requesting, setRequesting] = useState<{ plan: CrmPaymentPlanKey; pkg: CrmOffer } | null>(null);
+  const [requesting, setRequesting] = useState<{ plan: CrmPaymentPlanKey; pkg: CrmChoice } | null>(null);
+  // A client paying for Growth (first payment made, no Premium yet) can upgrade it to Premium, for the difference.
+  const canUpgrade = canUpgradeCrm(usePortalCrmRequests().data ?? []);
 
-  const request = readOnly ? undefined : (plan: CrmPaymentPlanKey = "one_time", pkg: CrmOffer = "growth") => setRequesting({ plan, pkg });
+  const request = readOnly ? undefined : (plan: CrmPaymentPlanKey = "one_time", pkg: CrmChoice = "growth") => setRequesting({ plan, pkg });
 
   return (
     <div className="crm-offer">
       <CrmHero onRequest={request && (() => request())} />
       <CrmExplainer />
       <WhyOwnCrm />
-      <CrmPackageCards onRequest={request} />
+      <CrmPackageCards onRequest={request} canUpgrade={canUpgrade} />
       <CostComparison />
       <CrmSteps />
       <CrmFaq />
@@ -243,6 +250,7 @@ function CrmPackages({ onRequested }: { onRequested: () => void }) {
         <CrmRequestModal
           initialPlan={requesting.plan}
           initialPackage={requesting.pkg}
+          canUpgrade={canUpgrade}
           onClose={() => setRequesting(null)}
           onRequested={() => {
             setRequesting(null);
@@ -542,26 +550,37 @@ function CostComparison() {
   );
 }
 
-/** The lowest monthly payment a package offers, for "or from $797/month" on its tab. */
-const fromMonthlyCents = (key: CrmOffer) => Math.min(...crmPlansFor(key).filter((o) => o.payments > 1).map((o) => o.paymentCents));
+/** The plan with the lowest monthly payment, for "or $3,400 down + $425/mo" on a package's tab. */
+const lowestMonthly = (key: CrmChoice) =>
+  crmPlansFor(key).filter((o) => o.payments > 1).reduce((a, b) => (b.paymentCents < a.paymentCents ? b : a));
 
 /**
  * The CRM packages in one section: Growth and Premium as tabs (price and Request, who it's for, what's included), then
  * what both packages share (what the price covers, the Care plan, new features) once underneath.
  */
-function CrmPackageCards({ onRequest }: { onRequest?: (plan: CrmPaymentPlanKey, pkg: CrmOffer) => void }) {
-  const [active, setActive] = useState<CrmOffer>(PACKAGE_KEYS[0]);
-  const [planKeys, setPlanKeys] = useState<Record<CrmOffer, CrmPaymentPlanKey>>({ growth: "one_time", custom: "one_time" });
+function CrmPackageCards({
+  onRequest,
+  canUpgrade = false,
+}: {
+  onRequest?: (plan: CrmPaymentPlanKey, pkg: CrmChoice) => void;
+  /** They pay for Growth and don't have Premium: the upgrade to Premium shows as a third tab. */
+  canUpgrade?: boolean;
+}) {
+  const tabs = packageKeys(canUpgrade);
+  const [picked, setActive] = useState<CrmChoice>(tabs[0]);
+  const [planKeys, setPlanKeys] = useState<Record<CrmChoice, CrmPaymentPlanKey>>({ growth: "one_time", custom: "one_time", upgrade: "one_time" });
+  const active = tabs.includes(picked) ? picked : tabs[0];
   const key = active;
   const p = CRM_PACKAGES[key];
+  const upgrade = key === "upgrade";
   const plan = crmPlanOf(planKeys[key], key);
   const monthly = plan.payments > 1;
   const groups = p.groups ?? [{ title: "Everything included", icon: "check" as const, items: p.includes }];
 
   // Arrow keys (and Home / End) move between the package tabs.
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const i = PACKAGE_KEYS.indexOf(active);
-    const n = PACKAGE_KEYS.length;
+    const i = tabs.indexOf(active);
+    const n = tabs.length;
     const next =
       e.key === "ArrowRight" ? (i + 1) % n
       : e.key === "ArrowLeft" ? (i - 1 + n) % n
@@ -570,7 +589,7 @@ function CrmPackageCards({ onRequest }: { onRequest?: (plan: CrmPaymentPlanKey, 
       : -1;
     if (next < 0) return;
     e.preventDefault();
-    setActive(PACKAGE_KEYS[next]);
+    setActive(tabs[next]);
     e.currentTarget.querySelectorAll<HTMLButtonElement>("[role=tab]")[next]?.focus();
   };
 
@@ -581,14 +600,26 @@ function CrmPackageCards({ onRequest }: { onRequest?: (plan: CrmPaymentPlanKey, 
         <h2 className="crm-block__title">Built once. Paid your way. Yours for good.</h2>
         <p className="crm-block__lead">
           Both packages share one design and app. Growth is the complete CRM; Premium adds advanced automation, custom modules
-          and a course platform. Pay once, or over 6 or 12 months.
+          and a course platform. Pay once, or a down payment then 6 or 12 months.
+          {canUpgrade && " Already on Growth? Upgrade it to Premium and pay only the difference."}
         </p>
       </header>
 
-      <div className={`crm-tiers crm-tier--${active}`} role="tablist" aria-label="CRM packages" onKeyDown={onTabKey}>
-        {PACKAGE_KEYS.map((k) => {
+      <div
+        className={`crm-tiers crm-tier--${active}${tabs.length > 2 ? " crm-tiers--3" : ""}`}
+        role="tablist"
+        aria-label="CRM packages"
+        onKeyDown={onTabKey}
+        style={{ "--tier-i": tabs.indexOf(active), "--tier-n": tabs.length } as CSSProperties}
+      >
+        {/* The highlight behind the picked tab: it slides over and takes that package's colors, with a sweep of light. */}
+        <span className="crm-tiers__glide" aria-hidden="true">
+          <span className="crm-tiers__sheen" key={active} />
+        </span>
+        {tabs.map((k) => {
           const t = CRM_PACKAGES[k];
           const on = k === active;
+          const low = lowestMonthly(k);
           return (
             <button
               key={k}
@@ -613,7 +644,9 @@ function CrmPackageCards({ onRequest }: { onRequest?: (plan: CrmPaymentPlanKey, 
               </span>
               <span className="crm-tiers__price">
                 {formatCents(t.priceCents)}
-                <small>or from {formatCents(fromMonthlyCents(k))}/mo</small>
+                <small>
+                  or {formatCents(low.downCents)} down + {formatCents(low.paymentCents)}/mo
+                </small>
               </span>
             </button>
           );
@@ -649,13 +682,19 @@ function CrmPackageCards({ onRequest }: { onRequest?: (plan: CrmPaymentPlanKey, 
             </ul>
           </div>
           <div className="crm-pkg__buy">
-            <span className="crm-pkg__label">{monthly ? plan.label : "One payment for the whole build"}</span>
+            <span className="crm-pkg__label">
+              {upgrade ? `Upgrade from Growth · ${monthly ? plan.label : "paid at once"}` : monthly ? plan.label : "One payment for the whole build"}
+            </span>
             <span className="crm-pkg__amount">
               {formatCents(monthly ? plan.paymentCents : p.priceCents)}
               {monthly && <small>/month</small>}
             </span>
             <span className="crm-pkg__total">
-              {monthly ? `${plan.payments} payments · ${formatCents(plan.paymentCents * plan.payments)} in total` : "Or spread it over 6 or 12 months"}
+              {monthly
+                ? `after ${formatCents(plan.downCents)} down · ${formatCents(plan.totalCents)} in total`
+                : upgrade
+                  ? `The difference between Growth and Premium (${formatCents(CRM_PACKAGES.custom.priceCents)})`
+                  : "Or a down payment, then 6 or 12 months"}
             </span>
             <div className="crm-pkg__plans" role="radiogroup" aria-label={`${p.label} payment option`}>
               {crmPlansFor(key).map((o) => (
@@ -670,14 +709,14 @@ function CrmPackageCards({ onRequest }: { onRequest?: (plan: CrmPaymentPlanKey, 
                   <span className="crm-pkg__plan-dot" aria-hidden="true" />
                   <span className="crm-pkg__plan-label">{o.label}</span>
                   <span className="crm-pkg__plan-price">
-                    {o.payments > 1 ? `${formatCents(o.paymentCents)} × ${o.payments}` : formatCents(o.paymentCents)}
+                    {o.payments > 1 ? `${formatCents(o.downCents)} + ${formatCents(o.paymentCents)} × ${o.months}` : formatCents(o.paymentCents)}
                   </span>
                 </button>
               ))}
             </div>
             {onRequest && (
               <Button variant="primary" size="lg" block aria-haspopup="dialog" onClick={() => onRequest(plan.key, key)}>
-                Request {p.label}
+                {upgrade ? "Request the upgrade to Premium" : `Request ${p.label}`}
                 <Icon name="arrowRight" strokeWidth={2.4} />
               </Button>
             )}

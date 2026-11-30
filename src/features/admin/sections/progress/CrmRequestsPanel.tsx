@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Avatar, Badge, Button, FormError, LoadState, Select, ConfirmDialog } from "@/components/ui";
-import { CRM_PACKAGES, crmPlanOf, type CrmPackageKey } from "@/data/portal";
+import { CRM_PACKAGES, crmPaymentCents, crmPlanOf, crmPlanSummary, type CrmPackageKey } from "@/data/portal";
 import { avatarTone, type Tone } from "@/lib/tones";
 import type { AdminCrmRequestOut, CrmRequestStatus } from "@/utils/api/models";
 import { formatShort } from "@/utils/format/dates";
@@ -130,9 +130,9 @@ function RequestCard({
             {r.email && ` · ${r.email}`} · requested {formatShort(r.createdAt)}
           </span>
         </div>
-        <Badge tone={r.package === "custom" ? "purple" : "cyan"} mono>
+        <Badge tone={r.package === "growth" ? "cyan" : "purple"} mono>
           {(pkg?.label ?? r.package).toUpperCase()}
-          {pkg && (monthly ? ` · ${formatCents(plan.paymentCents)} × ${plan.payments}` : ` · ${formatCents(pkg.priceCents)}`)}
+          {pkg && (monthly ? ` · ${crmPlanSummary(plan, formatCents)}` : ` · ${formatCents(pkg.priceCents)}`)}
         </Badge>
         <Badge tone={status.tone} dot>
           {status.label}
@@ -181,7 +181,7 @@ function RequestCard({
         email={r.email}
         newInvoiceLabel={
           monthly
-            ? `${formatCents(plan.paymentCents)} payment ${r.paymentsPaid + 1} of ${r.paymentsTotal}`
+            ? `${formatCents(crmPaymentCents(plan, r.paymentsPaid + 1))} ${plan.downCents && r.paymentsPaid === 0 ? "down payment" : "payment"} ${r.paymentsPaid + 1} of ${r.paymentsTotal}`
             : pkg
               ? `${formatCents(pkg.priceCents)} ${pkg.label}`
               : undefined
