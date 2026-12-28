@@ -361,7 +361,7 @@ function ClientApplyModal({ onClose }: { onClose: () => void }) {
       captchaToken: bot.token,
       website: honeypot.current,
     }, {
-      // Picked a CRM: straight on to book the strategy call, with their choice as the booking's note.
+      // Picked a CRM: straight on to book the discovery call, with their choice as the booking's note.
       onSuccess: () => {
         if (!crm) return;
         setRedirecting(true);
@@ -432,7 +432,7 @@ function ClientApplyModal({ onClose }: { onClose: () => void }) {
             <p>
               <strong>Next: book a call with us</strong>
               {f.interest === WANTS_CRM && f.crm
-                ? "Once you send your request, we'll take you to our calendar to book a strategy call about your project."
+                ? "Once you send your request, we'll take you to our calendar to book a discovery call about your project."
                 : "Once you send your request, book a call with us to talk through your project."}
             </p>
           </div>

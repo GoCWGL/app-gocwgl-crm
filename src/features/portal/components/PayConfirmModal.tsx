@@ -174,10 +174,11 @@ export function PayConfirmModal({
  */
 export function PaymentNotes({
   reference,
-  later = false,
+  later,
 }: {
   reference?: string;
-  /** Paid later, from the invoice (e.g. a CRM after the call). */ later?: boolean;
+  /** Paid later, from an invoice: a new CRM (its $500 Blueprint, then the build), or an upgrade once its quote is approved. */
+  later?: "blueprint" | "upgrade";
 }) {
   const me = useMe().data;
   const name = me?.fullName?.trim() || "the name on your portal account";
@@ -203,7 +204,12 @@ export function PaymentNotes({
         <span className="text-strong">Paid under a different name?</span> on the invoice to message us the Wise transaction ID from your portal.
       </li>
       {later ? (
-        <li>Your invoice comes after your discovery call, with its Wise payment link. It also shows on this request in your portal.</li>
+        <li>
+          {later === "upgrade"
+            ? "Your invoice comes after you approve the upgrade quote, with its Wise payment link."
+            : "Your $500 Blueprint invoice comes after your call. Your build invoice comes after you approve the Blueprint."}{" "}
+          Invoices also show in your portal.
+        </li>
       ) : (
         <li>Wise opens in a new tab, so you can come back to your portal anytime.</li>
       )}

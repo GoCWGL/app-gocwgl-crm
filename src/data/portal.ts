@@ -660,9 +660,9 @@ export const CRM_PACKAGES: Record<CrmPackageKey, CrmPackageCopy> = {
     label: "Growth CRM",
     priceCents: 850_000,
     kind: "Business Growth CRM",
-    tagline: "The complete CRM for coaches and consultants: leads, clients, sessions and payments in one place.",
+    tagline: "The complete CRM for smaller teams: leads, clients, sessions and payments in one place.",
     audience: "For independent business, executive and online coaches, business consultants, and small coaching or consulting firms.",
-    timeline: "About 12–15 weeks",
+    timeline: "About 12–15 weeks after approval",
     includes: GROWTH_GROUPS.flatMap((g) => g.items),
     groups: GROWTH_GROUPS,
     limits:
@@ -677,12 +677,12 @@ export const CRM_PACKAGES: Record<CrmPackageKey, CrmPackageCopy> = {
     tagline: "Everything in Growth, plus advanced automation, custom modules and a full course platform.",
     audience:
       "For established coaching companies, growing consulting firms, multi-coach organizations, businesses with several teams, and coaches or consultants selling online courses or memberships.",
-    timeline: "About 12–15 weeks",
+    timeline: "About 12–15 weeks after approval",
     includes: PREMIUM_GROUPS.flatMap((g) => g.items),
     groups: PREMIUM_GROUPS,
     groupsLead: "Everything in Growth, plus:",
     limits:
-      "Premium is a starting point for advanced work, not unlimited development: how many modules, integrations, automations and courses, and the size of your data move, are set in your blueprint and quote.",
+      "Premium is a starting point for advanced work, not unlimited development: how many modules, integrations, automations and courses, and the size of your data move, are set in your Blueprint.",
     note: FEATURE_NOTE,
   },
   upgrade: {
@@ -691,12 +691,12 @@ export const CRM_PACKAGES: Record<CrmPackageKey, CrmPackageCopy> = {
     kind: "From your Growth CRM",
     tagline: "Turn the Growth CRM you already have into Premium. You pay only the difference.",
     audience: "For clients with a Growth CRM who need advanced automation, custom modules or a course platform.",
-    timeline: "Set on your discovery call",
+    timeline: "Timeline set in your upgrade quote",
     includes: PREMIUM_GROUPS.flatMap((g) => g.items),
     groups: PREMIUM_GROUPS,
     groupsLead: "Everything in Growth, plus:",
     limits:
-      "Premium is a starting point for advanced work, not unlimited development: how many modules, integrations, automations and courses, and the size of your data move, are set in your blueprint and quote.",
+      "Premium is a starting point for advanced work, not unlimited development: how many modules, integrations, automations and courses, and the size of your data move, are set in your upgrade quote.",
     note: FEATURE_NOTE,
   },
 };
@@ -850,15 +850,18 @@ export const CRM_FEATURE_FROM_CENTS = 10_000;
 
 /** What a CRM build's price pays for (both packages). */
 export const CRM_PRICE_BREAKDOWN = [
-  "Discovery call and a blueprint of every screen and automation",
-  "12–15 weeks of design, building and testing by our team",
+  "Phase 1, the Blueprint: its $500 is deducted from your first build payment",
+  "About 12–15 weeks of design, building and testing, after you approve the Blueprint",
   "Your data imported, and your branding on your own domain",
   "Team training and 90 days of priority support after launch",
 ];
 
 export const CRM_STEPS = [
-  { title: "Discovery call", desc: "Pick Growth or Premium, tell us what you need and book a free call to walk through how your business runs." },
-  { title: "Proposal & design", desc: "You get the scope, timeline and final quote, with your main screens designed. Nothing is billed until you approve it." },
+  { title: "Discovery call", desc: "Pick the package you have in mind, tell us what you need and book a free 30-minute call. We check that we’re a good fit." },
+  {
+    title: "Blueprint and approval",
+    desc: "$500 starts it. We map how your business runs, design the system and give you a fixed build price. You approve it in writing before we build.",
+  },
   { title: "We build it", desc: "Your pipelines, records, forms, emails and automations, built in your branding, with updates in Build progress." },
   { title: "Testing & your data", desc: "We test every step with test contacts, then move your contacts and records in." },
   { title: "Train and go live", desc: "We train your team and launch together. Your first year of Care is included." },
@@ -894,7 +897,7 @@ export const CRM_FAQ = [
   },
   {
     q: "How do I pay?",
-    a: "You choose when you request. Growth: $8,500 at once, or $3,400 down then $850 a month for 6 months or $425 a month for 12 months. Premium: $15,000 at once, or $6,000 down then $1,500 a month for 6 months or $750 a month for 12 months. Already on Growth? Once your first Growth payment is made, you can upgrade to Premium for the difference: $6,500 at once, or $2,600 down then $650 a month for 6 months or $325 a month for 12 months. Every plan adds up to the same price as paying at once. Nothing is billed until you approve the quote; on a monthly plan you get one invoice per payment, in Invoices.",
+    a: "$500 starts your Blueprint, and we deduct it from your first build payment. The build is billed only after you approve the Blueprint and the build price. You choose how to pay when you request. Growth: $8,500 at once, or $3,400 down then $850 a month for 6 months or $425 a month for 12 months. Premium: $15,000 at once, or $6,000 down then $1,500 a month for 6 months or $750 a month for 12 months. Already on Growth? Once your first Growth payment is made, you can upgrade to Premium for the difference: $6,500 at once, or $2,600 down then $650 a month for 6 months or $325 a month for 12 months. Every plan adds up to the same price as paying at once. An upgrade doesn’t need a Blueprint: nothing is billed until you approve its quote. On a monthly plan you get one invoice per payment, in Invoices.",
   },
 ];
 

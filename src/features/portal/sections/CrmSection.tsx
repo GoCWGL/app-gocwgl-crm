@@ -181,7 +181,9 @@ function CrmRequestRow({ request: r, readOnly }: { request: ClientCrmRequestOut;
           {inv
             ? `Invoice ${inv.number} · ${formatCents(inv.totalCents)}${inv.paidAt ? ` · paid ${formatShort(inv.paidAt)}` : inv.dueDate ? ` · due ${formatShort(inv.dueDate)}` : ""}`
             : r.status === "contacted"
-              ? "Discovery call booked · your invoice comes after the call"
+              ? r.package === "upgrade"
+                ? "Discovery call booked · your invoice comes after you approve the quote"
+                : "Discovery call booked · if we’re a good fit, your $500 Blueprint invoice comes next"
               : "Your team will review it before your call"}
         </span>
       </div>
@@ -238,7 +240,7 @@ function CrmPackages({ onRequested }: { onRequested: () => void }) {
         <section className="crm-cta">
           <div className="stack stack--4">
             <h2 className="crm-cta__title">Ready to own your CRM?</h2>
-            <span className="crm-cta__text">Free discovery call. Nothing is billed until you approve the quote.</span>
+            <span className="crm-cta__text">The discovery call is free. $500 starts your Blueprint. The build is billed only after you approve the Blueprint and the build price.</span>
           </div>
           <Button variant="primary" size="lg" aria-haspopup="dialog" onClick={() => request()}>
             Request a CRM
@@ -339,7 +341,7 @@ function CrmHero({ onRequest }: { onRequest?: () => void }) {
           Stop renting the system <span className="crm-intro__accent">your business runs on.</span>
         </h1>
         <p className="crm-intro__lead">
-          A CRM for coaches, consultants, and coaching and consulting firms. Most businesses rent theirs and pay more every time
+          A CRM for small businesses. Most businesses rent theirs and pay more every time
           they hire. Tell us how you work, and we build one you own, from {formatCents(CRM_PACKAGES.growth.priceCents)}.
         </p>
         <div className="crm-intro__actions">
@@ -721,7 +723,10 @@ function CrmPackageCards({
               </Button>
             )}
             <span className="crm-pkg__fine">
-              <Icon name="shield" size={13} /> Free discovery call first. Nothing is billed until you approve the quote.
+              <Icon name="shield" size={13} />{" "}
+              {upgrade
+                ? "Free call first. Nothing is billed until you approve the upgrade quote."
+                : "Free discovery call first. $500 starts your Blueprint and is deducted from your first build payment."}
             </span>
           </div>
         </div>

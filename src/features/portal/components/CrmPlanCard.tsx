@@ -111,7 +111,9 @@ export function CrmPlanCard() {
                   : request.invoice.dueDate
                     ? `Next due ${formatShort(request.invoice.dueDate)}`
                     : `Invoice ${request.invoice.number}`
-                : "Invoiced after your discovery call"}
+                : key === "upgrade"
+                  ? "Invoiced after you approve the quote"
+                  : "Invoiced after you approve your Blueprint"}
             </small>
           </dd>
         </div>

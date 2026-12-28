@@ -150,7 +150,9 @@ export function CrmRequestModal({
       title={step === "saved" ? "Now book your call" : "Request a CRM"}
       subtitle={
         step === "edit"
-          ? "Pick Growth or Premium, tell us what you need, then book your free discovery call. Nothing is billed until you approve the blueprint and quote."
+          ? pkg === "upgrade"
+            ? "Tell us what you need, then book your free call. Nothing is billed until you approve the upgrade quote."
+            : "Pick the package you have in mind, tell us what you need, then book your free discovery call. $500 starts your Blueprint. The build is billed only after you approve it."
           : step === "review"
             ? "Make sure this is right. Confirming sends it to your team and opens the booking page in a new tab."
             : "Your team has your request. Your browser blocked the new tab, so use the button below to pick a time."
@@ -228,7 +230,7 @@ export function CrmRequestModal({
             <Icon name="sparkle" size={15} />
             <span>
               <strong>Just a starting point.</strong> This helps your team picture your CRM before the call. Nothing here is final:
-              we’ll go through the menus and features together on your discovery call and in your blueprint.
+              we’ll go through the menus and features together {pkg === "upgrade" ? "before we quote your upgrade" : "in your Blueprint"}.
             </span>
           </div>
 
@@ -321,9 +323,9 @@ export function CrmRequestModal({
             <dt className="kicker kicker--sm kicker--muted">MENUS</dt>
             <dd className="text-body u-ink">{menus.length ? menus.join(", ") : "Not set yet"}</dd>
           </dl>
-          <p className="text-small">Menus and portals are a starting point. We’ll finalise them with you on the call.</p>
+          <p className="text-small">Menus and portals are a starting point. We’ll finalise them with you {pkg === "upgrade" ? "before we quote your upgrade" : "in your Blueprint"}.</p>
           {/* Payment comes later (an invoice after the call), but the same rules apply when they pay it. */}
-          <PaymentNotes later />
+          <PaymentNotes later={pkg === "upgrade" ? "upgrade" : "blueprint"} />
         </>
       )}
       <FormError error={create.error} />
