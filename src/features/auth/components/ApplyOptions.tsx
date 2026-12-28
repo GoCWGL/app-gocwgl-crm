@@ -6,9 +6,8 @@ import { createPortal } from "react-dom";
 import { Button, Checkbox, Dropdown, Field, FormError, Icon, IconTile, Input, Modal, Select, Textarea, type IconName } from "@/components/ui";
 import { browserZone, zoneOptions } from "@/features/booking/zones";
 import { isEmail } from "@/lib/utils";
-import { CRM_PACKAGES, OFFERED_CRM_PACKAGES, STRATEGY_CALL_URL } from "@/data/portal";
+import { STRATEGY_CALL_URL } from "@/data/portal";
 import { applyAsClient, applyAsVa } from "@/utils/api/applications";
-import { formatCents } from "@/utils/format/money";
 import { fieldErrors } from "@/utils/errors";
 import { useBotCheck } from "./useBotCheck";
 
@@ -239,49 +238,6 @@ const NEEDS: Array<{ value: string; icon: IconName; tone: "orange" | "cyan"; tit
   { value: "A virtual assistant", icon: "briefcase", tone: "cyan", title: "Needs a VA", text: "Inbox, calendar, support or admin, handled for you." },
 ];
 
-/** "Which CRM?" (shown once they pick Custom CRM): the packages on offer, or not sure yet. */
-const CRM_CHOICES: Array<{ value: string; title: string; text: string; icon: IconName; color: string }> = [
-  ...OFFERED_CRM_PACKAGES.map((k) => ({
-    value: CRM_PACKAGES[k].label,
-    title: CRM_PACKAGES[k].label,
-    text: `${CRM_PACKAGES[k].kind} · from ${formatCents(CRM_PACKAGES[k].priceCents)}`,
-    icon: (k === "growth" ? "pipeline" : "sparkle") as IconName,
-    color: k === "growth" ? "#f97316" : "#7c3aed",
-  })),
-  { value: NOT_SURE, title: "Not sure yet", text: "We'll help you choose on a call", icon: "grid", color: "#4f6280" },
-];
-
-function CrmChoiceField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const chosen = CRM_CHOICES.find((c) => c.value === value);
-  return (
-    <Field label="Which CRM do you want to go with?" htmlFor="ca-crm">
-      <Dropdown
-        id="ca-crm"
-        label="Which CRM do you want to go with?"
-        className="apply-heard"
-        menuClassName="apply-heard__menu"
-        value={value}
-        onChange={onChange}
-        items={CRM_CHOICES.map((c) => ({ value: c.value, label: c.title, meta: c.text, lead: <HeardIcon icon={c.icon} color={c.color} /> }))}
-      >
-        {chosen ? (
-          <>
-            <HeardIcon icon={chosen.icon} color={chosen.color} />
-            <span className="apply-heard__value">{chosen.title}</span>
-          </>
-        ) : (
-          <>
-            <span className="apply-heard__icon apply-heard__icon--empty" aria-hidden="true">
-              <Icon name="pipeline" size={14} strokeWidth={2.2} />
-            </span>
-            <span className="apply-heard__value apply-heard__value--empty">Choose a CRM</span>
-          </>
-        )}
-      </Dropdown>
-    </Field>
-  );
-}
-
 function NeedPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <div className="apply-need">
@@ -335,7 +291,7 @@ function ClientApplyModal({ onClose }: { onClose: () => void }) {
   const honeypot = useRef("");
   const [redirecting, setRedirecting] = useState(false);
   const [tried, setTried] = useState(false);
-  const [f, setF] = useState({ first: "", last: "", email: "", phone: "", company: "", site: "", interest: WANTS_CRM, crm: "", readNext: false, heard: "", referrer: "", message: "" });
+  const [f, setF] = useState({ first: "", last: "", email: "", phone: "", company: "", site: "", interest: WANTS_CRM, readNext: false, heard: "", referrer: "", message: "" });
   const set = (patch: Partial<typeof f>) => setF((d) => ({ ...d, ...patch }));
   const send = useMutation({ mutationFn: applyAsClient, onSettled: bot.reset });
   const api = fieldErrors(send.error);
@@ -345,7 +301,7 @@ function ClientApplyModal({ onClose }: { onClose: () => void }) {
     e.preventDefault();
     setTried(true);
     if (!f.first.trim() || !isEmail(f.email) || !siteOk || !f.readNext || !bot.ready) return;
-    const crm = f.interest === WANTS_CRM ? f.crm : "";
+    const wantsCrm = f.interest === WANTS_CRM;
     send.mutate({
       firstName: f.first.trim(),
       lastName: f.last.trim(),
@@ -354,19 +310,18 @@ function ClientApplyModal({ onClose }: { onClose: () => void }) {
       company: f.company.trim(),
       businessWebsite: f.site.trim(),
       interest: f.interest,
-      crmPackage: crm,
       heardFrom: heardFromValue(f.heard, f.referrer),
       message: f.message.trim(),
       bookCallAcknowledged: f.readNext,
       captchaToken: bot.token,
       website: honeypot.current,
     }, {
-      // Picked a CRM: straight on to book the discovery call, with their choice as the booking's note.
+      // Wants a CRM: straight on to book the discovery call, with that as the booking's note.
       onSuccess: () => {
-        if (!crm) return;
+        if (!wantsCrm) return;
         setRedirecting(true);
         const call = new URL(STRATEGY_CALL_URL);
-        call.searchParams.set("notes", `CRM: ${crm}`);
+        call.searchParams.set("notes", "Interested in: Custom CRM");
         window.location.assign(call.href);
       },
     });
@@ -385,7 +340,6 @@ function ClientApplyModal({ onClose }: { onClose: () => void }) {
       <div className="stack stack--12">
         <FormError error={Object.keys(api).length ? null : send.error} />
         <NeedPicker value={f.interest} onChange={(interest) => set({ interest })} />
-        {f.interest === WANTS_CRM && <CrmChoiceField value={f.crm} onChange={(crm) => set({ crm })} />}
         <div className="form-grid">
           <Field label="First name" htmlFor="ca-first" required error={(tried && !f.first.trim() && "Enter your first name.") || api.firstName}>
             <Input id="ca-first" autoComplete="given-name" value={f.first} onChange={(e) => set({ first: e.target.value })} autoFocus />
@@ -431,7 +385,7 @@ function ClientApplyModal({ onClose }: { onClose: () => void }) {
             </span>
             <p>
               <strong>Next: book a call with us</strong>
-              {f.interest === WANTS_CRM && f.crm
+              {f.interest === WANTS_CRM
                 ? "Once you send your request, we'll take you to our calendar to book a discovery call about your project."
                 : "Once you send your request, book a call with us to talk through your project."}
             </p>

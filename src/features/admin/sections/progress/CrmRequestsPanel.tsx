@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Avatar, Badge, Button, FormError, LoadState, Select, ConfirmDialog } from "@/components/ui";
-import { CRM_PACKAGES, crmPaymentCents, crmPlanOf, crmPlanSummary, type CrmPackageKey } from "@/data/portal";
+import { CRM_PACKAGES, crmPaymentCents, crmPlanOf, crmPlanSummary, pricedInBlueprint, type CrmPackageKey } from "@/data/portal";
 import { avatarTone, type Tone } from "@/lib/tones";
 import type { AdminCrmRequestOut, CrmRequestStatus } from "@/utils/api/models";
 import { formatShort } from "@/utils/format/dates";
@@ -132,7 +132,7 @@ function RequestCard({
         </div>
         <Badge tone={r.package === "growth" ? "cyan" : "purple"} mono>
           {(pkg?.label ?? r.package).toUpperCase()}
-          {pkg && (monthly ? ` · ${crmPlanSummary(plan, formatCents)}` : ` · ${formatCents(pkg.priceCents)}`)}
+          {pricedInBlueprint(r.package) ? " · PRICED IN BLUEPRINT" : pkg && (monthly ? ` · ${crmPlanSummary(plan, formatCents)}` : ` · ${formatCents(pkg.priceCents)}`)}
         </Badge>
         <Badge tone={status.tone} dot>
           {status.label}
@@ -176,25 +176,32 @@ function RequestCard({
       ) : null}
 
       {/* Whether you've invoiced them yet, for the package they chose. */}
-      <RequestInvoiceRow
-        invoice={r.invoice ?? null}
-        email={r.email}
-        newInvoiceLabel={
-          monthly
-            ? `${formatCents(crmPaymentCents(plan, r.paymentsPaid + 1))} ${plan.downCents && r.paymentsPaid === 0 ? "down payment" : "payment"} ${r.paymentsPaid + 1} of ${r.paymentsTotal}`
-            : pkg
-              ? `${formatCents(pkg.priceCents)} ${pkg.label}`
-              : undefined
-        }
-        // A monthly plan: once a payment is in, the next one can be sent.
-        nextPayment={monthly && r.invoice?.status === "Paid" && r.paymentsPaid < r.paymentsTotal}
-        progress={monthly ? `${r.paymentsPaid} of ${r.paymentsTotal} payments paid` : undefined}
-        canWrite={canWrite}
-        busy={busy}
-        sending={sending}
-        onSend={onSendInvoice}
-        onMarkPaid={onMarkPaid}
-      />
+      {pricedInBlueprint(r.package) ? (
+        <div className="cluster cluster--8 crm-request__invoice">
+          <span className="kicker kicker--sm kicker--muted">INVOICE</span>
+          <span className="text-small">The price comes from their Blueprint. Create the invoices in Billing.</span>
+        </div>
+      ) : (
+        <RequestInvoiceRow
+          invoice={r.invoice ?? null}
+          email={r.email}
+          newInvoiceLabel={
+            monthly
+              ? `${formatCents(crmPaymentCents(plan, r.paymentsPaid + 1))} ${plan.downCents && r.paymentsPaid === 0 ? "down payment" : "payment"} ${r.paymentsPaid + 1} of ${r.paymentsTotal}`
+              : pkg
+                ? `${formatCents(pkg.priceCents)} ${pkg.label}`
+                : undefined
+          }
+          // A monthly plan: once a payment is in, the next one can be sent.
+          nextPayment={monthly && r.invoice?.status === "Paid" && r.paymentsPaid < r.paymentsTotal}
+          progress={monthly ? `${r.paymentsPaid} of ${r.paymentsTotal} payments paid` : undefined}
+          canWrite={canWrite}
+          busy={busy}
+          sending={sending}
+          onSend={onSendInvoice}
+          onMarkPaid={onMarkPaid}
+        />
+      )}
 
       {canWrite && (
         <div className="cluster cluster--8">

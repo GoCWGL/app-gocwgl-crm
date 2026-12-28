@@ -1,13 +1,13 @@
 "use client";
 
 import { Badge, Button, Icon, ProgressBar } from "@/components/ui";
-import { CRM_CARE_PLAN, CRM_PACKAGES, crmPlanOf, type CrmPackageKey } from "@/data/portal";
+import { CRM_CARE_PLAN, CRM_PACKAGES, crmPlanOf, pricedInBlueprint, type CrmPackageKey } from "@/data/portal";
 import type { Tone } from "@/lib/tones";
 import type { ClientCrmRequestOut, ProjectOut } from "@/utils/api/models";
 import { formatShort } from "@/utils/format/dates";
 import { formatCents } from "@/utils/format/money";
 import { usePortalBuilds, usePortalCrmRequests } from "@/utils/hooks/useDelivery";
-import { useShowPackages } from "../lib/vaAccess";
+import { useCrmTiers, useShowPackages } from "../lib/vaAccess";
 import { usePortal } from "../state/PortalContext";
 
 type Stage = { label: string; tone: Tone; icon: "sparkle" | "calendar" | "rocket" | "circleCheck" | "invoice" };
@@ -30,6 +30,7 @@ function stageOf(request: ClientCrmRequestOut | undefined, build: ProjectOut | u
 export function CrmPlanCard() {
   const { update } = usePortal();
   const showPackages = useShowPackages("crm");
+  const { known, tiers } = useCrmTiers();
   const requests = (usePortalCrmRequests().data ?? [])
     .filter((r) => r.status !== "declined")
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -41,7 +42,7 @@ export function CrmPlanCard() {
   const open = (crmView: "builds" | "packages") => update({ tab: "crm", crmView });
 
   if (!request && !build) {
-    if (!showPackages) return null;
+    if (!showPackages || !known) return null;
     return (
       <section className="card crm-plan-card crm-plan-card--empty">
         <span className="kicker">CRM PLAN</span>
@@ -51,10 +52,10 @@ export function CrmPlanCard() {
           </span>
           <div className="stack stack--2 u-grow">
             <span className="text-strong">No CRM plan yet</span>
-            <span className="text-small">Pick Growth or Premium, and pay once or a down payment then 6 or 12 months.</span>
+            <span className="text-small">{tiers ? "Pick Growth or Premium, and pay once or a down payment then 6 or 12 months." : "Tell us what you need and book a free discovery call."}</span>
           </div>
           <Button variant="primary" size="sm" onClick={() => open("packages")}>
-            See CRM packages
+            {tiers ? "See CRM packages" : "Get a CRM"}
             <Icon name="arrowRight" strokeWidth={2.4} />
           </Button>
         </div>
@@ -65,7 +66,7 @@ export function CrmPlanCard() {
   const key = (request?.package ?? "") as CrmPackageKey;
   const pkg = CRM_PACKAGES[key];
   const tier = key === "growth" ? key : "custom";
-  const plan = request ? crmPlanOf(request.paymentPlan, request.package) : null;
+  const plan = request && !pricedInBlueprint(request.package) ? crmPlanOf(request.paymentPlan, request.package) : null;
   const monthly = !!plan && plan.payments > 1;
   const stage = stageOf(request, build);
   const live = !!build && (build.completed || build.status === "Launched");
@@ -90,7 +91,7 @@ export function CrmPlanCard() {
         <div className="crm-plan-card__fact">
           <dt>Payment</dt>
           <dd>
-            {plan ? (monthly ? `${formatCents(plan.paymentCents)}/month` : formatCents(plan.paymentCents)) : "Set on your invoice"}
+            {plan ? (monthly ? `${formatCents(plan.paymentCents)}/month` : formatCents(plan.paymentCents)) : request ? "Set in your Blueprint" : "Set on your invoice"}
             <small>
               {plan
                 ? monthly
@@ -103,7 +104,7 @@ export function CrmPlanCard() {
         <div className="crm-plan-card__fact">
           <dt>Payments made</dt>
           <dd>
-            {request ? `${request.paymentsPaid} of ${request.paymentsTotal}` : "—"}
+            {request && plan ? `${request.paymentsPaid} of ${request.paymentsTotal}` : "—"}
             <small>
               {request?.invoice
                 ? request.invoice.paidAt
@@ -113,7 +114,9 @@ export function CrmPlanCard() {
                     : `Invoice ${request.invoice.number}`
                 : key === "upgrade"
                   ? "Invoiced after you approve the quote"
-                  : "Invoiced after you approve your Blueprint"}
+                  : plan || !request
+                    ? "Invoiced after you approve your Blueprint"
+                    : "See Invoices for what’s billed"}
             </small>
           </dd>
         </div>
@@ -127,8 +130,8 @@ export function CrmPlanCard() {
         <div className="crm-plan-card__fact">
           <dt>Care plan</dt>
           <dd>
-            {live ? "Active" : "Starts at launch"}
-            <small>First year free, then {formatCents(CRM_CARE_PLAN.priceCents)}/year</small>
+            {!tiers ? "Quoted for you" : live ? "Active" : "Starts at launch"}
+            <small>{tiers ? `First year free, then ${formatCents(CRM_CARE_PLAN.priceCents)}/year` : "In your Blueprint"}</small>
           </dd>
         </div>
       </dl>
@@ -143,7 +146,7 @@ export function CrmPlanCard() {
         <div className="cluster cluster--8">
           {showPackages && (
             <Button size="sm" variant="secondary" onClick={() => open("packages")}>
-              Compare packages
+              {tiers ? "Compare packages" : "Get another CRM"}
             </Button>
           )}
           <Button size="sm" variant="primary" onClick={() => open("builds")}>

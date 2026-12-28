@@ -1,8 +1,9 @@
 "use client";
 
 import { Icon } from "@/components/ui";
-import { PORTAL_PAGE_GUIDE, type PortalGuideCompare, type PortalTab } from "@/data/portal";
+import { CRM_BUILD_GUIDE, PORTAL_PAGE_GUIDE, type PortalGuideCompare, type PortalTab } from "@/data/portal";
 import { cn } from "@/lib/utils";
+import { useCrmTiers } from "../lib/vaAccess";
 
 /** The round "?" next to the page title: shows or hides "About this page" (only on pages that have one). */
 export function PageGuideButton({ tab, open, onToggle }: { tab: PortalTab; open: boolean; onToggle: () => void }) {
@@ -27,7 +28,8 @@ export function PageGuideButton({ tab, open, onToggle }: { tab: PortalTab; open:
  * opens it with the "?" next to the title, so it takes no room on the page.
  */
 export function PageGuide({ tab, onClose }: { tab: PortalTab; onClose: () => void }) {
-  const guide = PORTAL_PAGE_GUIDE[tab];
+  const { tiers } = useCrmTiers();
+  const guide = tab === "crm" && !tiers ? { ...PORTAL_PAGE_GUIDE.crm, ...CRM_BUILD_GUIDE } : PORTAL_PAGE_GUIDE[tab];
   if (!guide) return null;
   return (
     <section id="page-guide" className={cn("page-guide", guide.compare && "page-guide--compare")} aria-label="About this page">

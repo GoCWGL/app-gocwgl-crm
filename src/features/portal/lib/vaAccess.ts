@@ -40,6 +40,15 @@ export function useShowPackages(kind: "crm" | "funnels" | "va"): boolean {
 }
 
 /**
+ * Whether this client keeps the Growth and Premium packages and the $800 Care plan: they joined before the one custom CRM
+ * offer (the API decides). Until it's known, `known` is false: show neither, so prices never flash the wrong way.
+ */
+export function useCrmTiers(): { known: boolean; tiers: boolean } {
+  const overview = useOverview(30);
+  return { known: !overview.isPending, tiers: overview.data?.crmTiers !== false };
+}
+
+/**
  * Whether the client wants the time tracker (VA tracker) and Attendance: on when any of their VA requests (not
  * cancelled, declined or inactive) turned it on. Off by default, so the Time & activity menu stays hidden until then.
  */

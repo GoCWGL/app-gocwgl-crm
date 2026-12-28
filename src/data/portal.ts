@@ -41,9 +41,10 @@ export type FunnelTypeKey = "lead" | "booking" | "webinar" | "sales" | "membersh
 export type FunnelPackageKey = "foundation" | "bundle" | "vip";
 /**
  * "growth" (Growth CRM) and "custom" (Premium CRM, which was called Custom CRM) are offered; "upgrade" takes a client with
- * a Growth CRM to Premium; "simple" only on older requests.
+ * a Growth CRM to Premium; "simple" only on older requests. Clients who joined after those packages ask for a "build":
+ * a custom CRM priced in their Blueprint (see useCrmTiers).
  */
-export type CrmPackageKey = "simple" | "growth" | "custom" | "upgrade";
+export type CrmPackageKey = "simple" | "growth" | "custom" | "upgrade" | "build";
 
 /** What the client fills in when requesting a funnel (the API's FunnelRequestIn, minus the name). */
 export type FunnelRequestDetails = {
@@ -497,6 +498,8 @@ const OLD_CRM_PLANS: Partial<Record<string, CrmPaymentPlanOption[]>> = {
   growth: [monthly("6_months", 6, 152_700), monthly("12_months", 12, 79_700)],
   custom: [monthly("6_months", 6, 269_700), monthly("12_months", 12, 139_700)],
 };
+/** A "build" has no set price or plan: both come from the client's Blueprint. */
+export const pricedInBlueprint = (pkg: string | undefined) => pkg === "build";
 /** A package's payment options (Simple CRM was one-time only, at its own price). */
 export const crmPlansFor = (pkg: string | undefined): CrmPaymentPlanOption[] =>
   pkg === "growth" || pkg === "custom" || pkg === "upgrade" ? CRM_PLANS[pkg] : [oneTime(CRM_PACKAGES.simple.priceCents)];
@@ -699,6 +702,80 @@ export const CRM_PACKAGES: Record<CrmPackageKey, CrmPackageCopy> = {
       "Premium is a starting point for advanced work, not unlimited development: how many modules, integrations, automations and courses, and the size of your data move, are set in your upgrade quote.",
     note: FEATURE_NOTE,
   },
+  build: {
+    label: "Custom CRM",
+    priceCents: 850_000,
+    kind: "Blueprint & Build",
+    tagline: "A CRM designed around how your business runs, then built for you.",
+    audience: "For small businesses that need one place for their clients, sales and daily work.",
+    timeline: "About 12–15 weeks after approval",
+    includes: [],
+    note: FEATURE_NOTE,
+  },
+};
+
+/** What a custom CRM can include, for clients who joined after the packages (same as gocwgl.com/pricing/crm). */
+const CRM_BUILD_GROUPS: NonNullable<CrmPackageCopy["groups"]> = [
+  {
+    title: "Sales",
+    icon: "pipeline",
+    items: ["A dashboard with your key numbers", "Leads with sources, scoring and follow-up reminders", "Contacts, companies, sales pipeline and deals"],
+  },
+  {
+    title: "Clients",
+    icon: "users",
+    items: [
+      "Client records and onboarding checklists",
+      "Programs & services, appointments & sessions",
+      "Client progress: goals and milestones",
+      "A client portal: session recordings, announcements, shared documents and appointments",
+    ],
+  },
+  {
+    title: "Operations",
+    icon: "clipboard",
+    items: [
+      "Tasks and a shared calendar",
+      "Forms, landing pages and your website pages",
+      "Course sales pages with inquiry and registration forms",
+      "Documents, stored with the right client",
+    ],
+  },
+  {
+    title: "Marketing & finance",
+    icon: "dollar",
+    items: ["Email campaigns and automation workflows", "Invoices, payment tracking and online payments", "Lead, sales, revenue and client reports"],
+  },
+  {
+    title: "Setup & administration",
+    icon: "rocket",
+    items: [
+      "Your logo, accent colors and wording (“Coaching Sessions” or “Consultations”)",
+      "Custom fields, pipeline and dashboard set up for you",
+      "Team members and roles, with unlimited logins",
+      "Selected integrations with the tools you keep",
+    ],
+  },
+  {
+    title: "Larger builds can add",
+    icon: "bolt",
+    items: [
+      "Custom modules made for your business",
+      "Multi-step automations with conditions",
+      "A full course platform with student accounts",
+      "Custom reports, detailed permissions and large data moves",
+    ],
+  },
+];
+
+/** The one custom CRM offer, worded like gocwgl.com. Its price is only where builds start. */
+export const CRM_BUILD_OFFER = {
+  title: "Your Business System, Designed and Built",
+  price: "$500 to start, deducted from your build. Custom CRM builds start at $8,500. You approve the plan and the fixed price before we build anything.",
+  larger: "Larger CRM builds cost more. The exact price comes from your Blueprint.",
+  payment: "Payment plans are available for custom CRM builds.",
+  care: "The Care plan after launch is quoted in your Blueprint, based on what we build.",
+  groups: CRM_BUILD_GROUPS,
 };
 
 /**
@@ -901,6 +978,31 @@ export const CRM_FAQ = [
   },
 ];
 
+
+/** CRM_FAQ for clients who joined after the packages: the answers that named a package or a set price are replaced. */
+const BUILD_ANSWERS: Record<string, string> = {
+  "Can I sell online courses?":
+    "Yes. Your CRM can include course sales pages with inquiry and registration forms. A larger build can add a full course platform: lessons, student accounts and progress, with quizzes, assignments, certificates and memberships if your Blueprint calls for them.",
+  "Are there monthly fees?": `No subscription or per-login fees. A Care plan covers security updates, keeping your code up to date, and unlimited revisions. ${CRM_BUILD_OFFER.care}`,
+  "Can you move my data from my current CRM?":
+    "Yes, from GoHighLevel, HubSpot, Zoho or something else. Large or complex moves cost more, and the price is in your Blueprint.",
+  "How do I pay?": `$500 starts your Blueprint, and we deduct it from your build. The build is billed only after you approve the Blueprint and the fixed price. ${CRM_BUILD_OFFER.payment}`,
+};
+export const CRM_BUILD_FAQ = [
+  { q: "How much does a custom CRM cost?", a: `Custom CRM builds start at $8,500. ${CRM_BUILD_OFFER.larger}` },
+  ...CRM_FAQ.filter((f) => !f.q.includes("Growth")).map((f) => ({ q: f.q, a: BUILD_ANSWERS[f.q] ?? f.a })),
+];
+/** CRM_STEPS for the same clients: no package to pick before the call, and no free first year of Care. */
+const BUILD_STEP_TEXT: Record<string, string> = {
+  "Discovery call": "Tell us what you need and book a free 30-minute call. We check that we’re a good fit.",
+  "Train and go live": "We train your team and launch together. You get 90 days of priority support.",
+};
+export const CRM_BUILD_STEPS = CRM_STEPS.map((s) => ({ ...s, desc: BUILD_STEP_TEXT[s.title] ?? s.desc }));
+/** The CRM page's "About this page" for the same clients. */
+export const CRM_BUILD_GUIDE = {
+  purpose: "Your CRM with GoCWGL, from the first call to the changes you want after it launches.",
+  points: ["Request CRM: see what a custom CRM can include, tell us what you need, and book a call", ...PORTAL_PAGE_GUIDE.crm.points.slice(1)],
+};
 
 /**
  * Pages a client only gets once they have an active VA. Tasks & projects, under "Your team", can show before: its

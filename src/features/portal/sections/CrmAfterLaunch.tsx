@@ -2,12 +2,13 @@
 
 import { useState, type FormEvent } from "react";
 import { Badge, Button, ConfirmDialog, Field, FormError, Icon, Input, LoadState, Select, Textarea } from "@/components/ui";
-import { CRM_CARE_PLAN, CRM_FEATURE_FROM_CENTS, PRIORITIES } from "@/data/portal";
+import { CRM_BUILD_OFFER, CRM_CARE_PLAN, CRM_FEATURE_FROM_CENTS, PRIORITIES } from "@/data/portal";
 import type { ProjectOut } from "@/utils/api/models";
 import { formatShort } from "@/utils/format/dates";
 import { formatCents } from "@/utils/format/money";
 import { useCompletePortalBuild, usePortalBuilds } from "@/utils/hooks/useDelivery";
 import { useCreatePortalTicket, usePortalTickets } from "@/utils/hooks/useSupport";
+import { useCrmTiers } from "../lib/vaAccess";
 import { usePortal } from "../state/PortalContext";
 import { TICKET_TONES, TicketThread } from "./SupportSection";
 
@@ -221,6 +222,7 @@ const details = (parts: Array<[string, string]>) =>
 
 /** Revisions: changes to what's already in the client's CRM, unlimited with the Care plan. */
 export function CrmRevisions() {
+  const { tiers } = useCrmTiers();
   const { readOnly, update } = usePortal();
   const create = useCreatePortalTicket();
   const [form, setForm] = useState({ title: "", part: CRM_PARTS[0], now: "", want: "", links: "", priority: "Medium" });
@@ -281,16 +283,22 @@ export function CrmRevisions() {
         aside={
           <>
             <span className="crm-plan__covers-title">Care plan</span>
-            <span className="crm-after__price">
-              {formatCents(CRM_CARE_PLAN.priceCents)}
-              <small>/year</small>
-            </span>
+            {tiers && (
+              <span className="crm-after__price">
+                {formatCents(CRM_CARE_PLAN.priceCents)}
+                <small>/year</small>
+              </span>
+            )}
             <ul className="crm-after__list">
               {CRM_CARE_PLAN.includes.map((i) => (
                 <li key={i}>{i}</li>
               ))}
             </ul>
-            <span className="text-small">Your first year after launch is free. After that, it’s {formatCents(CRM_CARE_PLAN.priceCents)} a year, and revisions stay unlimited while it’s active.</span>
+            <span className="text-small">
+              {tiers
+                ? `Your first year after launch is free. After that, it’s ${formatCents(CRM_CARE_PLAN.priceCents)} a year, and revisions stay unlimited while it’s active.`
+                : `${CRM_BUILD_OFFER.care} Revisions stay unlimited while it’s active.`}
+            </span>
           </>
         }
       />

@@ -2,14 +2,17 @@
 
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button, Field, FormError, Icon, IconTile, Input, Modal, Textarea, buttonClass } from "@/components/ui";
-import { CRM_BOOKING_URL, CRM_PACKAGES, crmPlanOf, crmPlanSummary, crmPlansFor, type CrmPaymentPlanKey } from "@/data/portal";
+import { CRM_BOOKING_URL, CRM_PACKAGES, crmPlanOf, crmPlanSummary, crmPlansFor, pricedInBlueprint, type CrmPaymentPlanKey } from "@/data/portal";
 import { formatCents } from "@/utils/format/money";
 import type { CrmRequestIn } from "@/utils/api/models";
 import { useCreateCrmRequest } from "@/utils/hooks/useDelivery";
 import { PaymentNotes } from "./PayConfirmModal";
 
-/** What a client can request: Growth, Premium, or (with a Growth CRM) the upgrade from Growth to Premium. */
-type CrmOffer = "growth" | "custom" | "upgrade";
+/**
+ * What a client can request: Growth, Premium, or (with a Growth CRM) the upgrade from Growth to Premium. Clients who joined
+ * after those packages ask for a "build": no package or payment to pick, since both come from their Blueprint.
+ */
+type CrmOffer = "growth" | "custom" | "upgrade" | "build";
 
 /** Portals a CRM can have (who logs in): the name saved, and who it's for. */
 const PORTAL_OPTIONS = [
@@ -75,6 +78,7 @@ export function CrmRequestModal({
   const [tried, setTried] = useState(false);
   const packageKeys: CrmOffer[] = canUpgrade ? ["growth", "custom", "upgrade"] : ["growth", "custom"];
   const p = CRM_PACKAGES[pkg];
+  const build = pricedInBlueprint(pkg);
   const plan = crmPlanOf(planKey, pkg);
   const price = plan.payments > 1 ? planPrice(plan) : formatCents(p.priceCents);
 
@@ -82,7 +86,7 @@ export function CrmRequestModal({
   const booking = new URL(CRM_BOOKING_URL);
   const notes = [
     `Package: ${p.label}`,
-    `Payment: ${plan.payments > 1 ? `${plan.label}, ${price}` : `One-time payment, ${price}`}`,
+    build ? "" : `Payment: ${plan.payments > 1 ? `${plan.label}, ${price}` : `One-time payment, ${price}`}`,
     `CRM name: ${name.trim()}`,
     `Goal: ${goal.trim()}`,
     portals.length ? `Portals: ${portals.join(", ")}` : "",
@@ -101,7 +105,7 @@ export function CrmRequestModal({
     const tab = window.open("", "_blank");
     create.mutate(
       // crmPlansFor only lists the plans offered now, so the older plan keys never get here.
-      { package: pkg, paymentPlan: plan.key as CrmRequestIn["paymentPlan"], name: name.trim(), goal: goal.trim(), menus, portals },
+      { package: pkg, paymentPlan: build ? "one_time" : (plan.key as CrmRequestIn["paymentPlan"]), name: name.trim(), goal: goal.trim(), menus, portals },
       {
         onSuccess: () => {
           if (!tab) return setStep("saved");
@@ -152,6 +156,8 @@ export function CrmRequestModal({
         step === "edit"
           ? pkg === "upgrade"
             ? "Tell us what you need, then book your free call. Nothing is billed until you approve the upgrade quote."
+            : build
+              ? "Tell us what you need, then book your free discovery call. $500 starts your Blueprint. You approve the plan and the fixed price before we build anything."
             : "Pick the package you have in mind, tell us what you need, then book your free discovery call. $500 starts your Blueprint. The build is billed only after you approve it."
           : step === "review"
             ? "Make sure this is right. Confirming sends it to your team and opens the booking page in a new tab."
@@ -167,42 +173,46 @@ export function CrmRequestModal({
     >
       {step === "edit" ? (
         <>
-          <span className="kicker">01 · WHICH CRM</span>
-          <div className="option-grid" role="radiogroup" aria-label="CRM package">
-            {packageKeys.map((key) => {
-              const option = CRM_PACKAGES[key];
-              return (
-                <button key={key} type="button" role="radio" aria-checked={pkg === key} className="option-card" onClick={() => setPkg(key)}>
-                  <span className="option-card__head">
-                    {option.label} · {formatCents(option.priceCents)}
-                  </span>
-                  <span className="option-card__desc">
-                    {option.kind}. {option.tagline} {option.timeline}.
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          {!build && (
+            <>
+              <span className="kicker">01 · WHICH CRM</span>
+              <div className="option-grid" role="radiogroup" aria-label="CRM package">
+                {packageKeys.map((key) => {
+                  const option = CRM_PACKAGES[key];
+                  return (
+                    <button key={key} type="button" role="radio" aria-checked={pkg === key} className="option-card" onClick={() => setPkg(key)}>
+                      <span className="option-card__head">
+                        {option.label} · {formatCents(option.priceCents)}
+                      </span>
+                      <span className="option-card__desc">
+                        {option.kind}. {option.tagline} {option.timeline}.
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
 
-          <span className="kicker">02 · HOW YOU’LL PAY</span>
-          <div className="option-grid" role="radiogroup" aria-label="Payment option">
-            {crmPlansFor(pkg).map((o) => (
-              <button key={o.key} type="button" role="radio" aria-checked={plan.key === o.key} className="option-card" onClick={() => setPlanKey(o.key)}>
-                <span className="option-card__head">
-                  {o.payments > 1 ? `${formatCents(o.downCents)} down + ${formatCents(o.paymentCents)} / month` : formatCents(o.paymentCents)}
-                </span>
-                <span className="option-card__desc">
-                  {o.payments > 1
-                    ? `${o.label}: ${formatCents(o.downCents)} down, then ${o.months} monthly payments. ${formatCents(o.totalCents)} in total.`
-                    : pkg === "upgrade"
-                      ? "One payment for the upgrade."
-                      : "One payment for the whole build."}
-                </span>
-              </button>
-            ))}
-          </div>
+              <span className="kicker">02 · HOW YOU’LL PAY</span>
+              <div className="option-grid" role="radiogroup" aria-label="Payment option">
+                {crmPlansFor(pkg).map((o) => (
+                  <button key={o.key} type="button" role="radio" aria-checked={plan.key === o.key} className="option-card" onClick={() => setPlanKey(o.key)}>
+                    <span className="option-card__head">
+                      {o.payments > 1 ? `${formatCents(o.downCents)} down + ${formatCents(o.paymentCents)} / month` : formatCents(o.paymentCents)}
+                    </span>
+                    <span className="option-card__desc">
+                      {o.payments > 1
+                        ? `${o.label}: ${formatCents(o.downCents)} down, then ${o.months} monthly payments. ${formatCents(o.totalCents)} in total.`
+                        : pkg === "upgrade"
+                          ? "One payment for the upgrade."
+                          : "One payment for the whole build."}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
 
-          <span className="kicker">03 · ABOUT IT</span>
+          <span className="kicker">{build ? "01" : "03"} · ABOUT IT</span>
           <Field label="Name of the CRM" htmlFor="crm-req-name" required hint="What you’d like to call it, e.g. “Acme Client Hub”.">
             <Input
               id="crm-req-name"
@@ -225,7 +235,7 @@ export function CrmRequestModal({
             />
           </Field>
 
-          <span className="kicker">04 · MENUS AND PORTALS (OPTIONAL)</span>
+          <span className="kicker">{build ? "02" : "04"} · MENUS AND PORTALS (OPTIONAL)</span>
           <div className="crm-req-note">
             <Icon name="sparkle" size={15} />
             <span>
@@ -310,9 +320,9 @@ export function CrmRequestModal({
             <dd className="text-strong">
               {p.label} <span className="text-small">({p.timeline})</span>
             </dd>
-            <dt className="kicker kicker--sm kicker--muted">PAYMENT</dt>
+            <dt className="kicker kicker--sm kicker--muted">{build ? "PRICE" : "PAYMENT"}</dt>
             <dd className="text-strong">
-              {plan.payments > 1 ? plan.label : "One-time payment"} · {price}
+              {build ? `Custom CRM builds start at ${price}. The exact price comes from your Blueprint.` : `${plan.payments > 1 ? plan.label : "One-time payment"} · ${price}`}
             </dd>
             <dt className="kicker kicker--sm kicker--muted">NAME</dt>
             <dd className="text-strong">{name.trim()}</dd>

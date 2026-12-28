@@ -37,7 +37,7 @@ export function ProgramCard({ canManage }: { canManage: boolean }) {
         onSuccess: (p) => {
           setDrafts(NO_DRAFTS);
           update({
-            toast: `Referral bonus: ${formatCents(p.simpleBonusCents, p.currency)} per Growth CRM, ${formatCents(p.customBonusCents, p.currency)} per Premium CRM, ${formatCents(p.clientVaBonusCents, p.currency)} per client with hourly VAs, ${formatCents(p.vaBonusCents, p.currency)} per VA referred.`,
+            toast: `Referral bonus: ${formatCents(p.simpleBonusCents, p.currency)} per Growth or custom CRM build, ${formatCents(p.customBonusCents, p.currency)} per Premium CRM, ${formatCents(p.clientVaBonusCents, p.currency)} per client with hourly VAs, ${formatCents(p.vaBonusCents, p.currency)} per VA referred.`,
           });
         },
       },
@@ -85,7 +85,7 @@ export function ProgramCard({ canManage }: { canManage: boolean }) {
       )}
 
       <form className="cluster cluster--8 affiliate-program__form" onSubmit={submit}>
-        <Field label={`Bonus per Growth CRM (${program?.currency ?? "USD"})`} htmlFor="aff-simple">
+        <Field label={`Bonus per Growth or custom build (${program?.currency ?? "USD"})`} htmlFor="aff-simple">
           <Input
             id="aff-simple"
             inputMode="decimal"

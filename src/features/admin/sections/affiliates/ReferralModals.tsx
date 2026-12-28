@@ -134,7 +134,7 @@ function EditReferralForm({ referral: r, onClose }: { referral: ReferralOut; onC
               brand
               label={`Use the program’s bonus for their CRM package${
                 program
-                  ? ` (${formatCents(program.simpleBonusCents, program.currency)} Simple, ${formatCents(program.customBonusCents, program.currency)} Custom)`
+                  ? ` (${formatCents(program.simpleBonusCents, program.currency)} Growth or custom build, ${formatCents(program.customBonusCents, program.currency)} Premium)`
                   : ""
               }`}
               checked={useProgram}

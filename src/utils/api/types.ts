@@ -11321,7 +11321,7 @@ export interface components {
          * CrmPackage
          * @enum {string}
          */
-        CrmPackage: "simple" | "growth" | "custom";
+        CrmPackage: "simple" | "growth" | "custom" | "build";
         /**
          * CrmPaymentPlan
          * @description How a client pays for a CRM: once, or a down payment then 6 or 12 monthly payments.
@@ -11345,7 +11345,7 @@ export interface components {
              * Package
              * @enum {string}
              */
-            package: "growth" | "custom" | "upgrade";
+            package: "growth" | "custom" | "upgrade" | "build";
             /**
              * Paymentplan
              * @default one_time
@@ -14474,6 +14474,11 @@ export interface components {
              * @default true
              */
             showCrmPackages?: boolean;
+            /**
+             * Crmtiers
+             * @default true
+             */
+            crmTiers?: boolean;
             /**
              * Showfunnelpackages
              * @default false

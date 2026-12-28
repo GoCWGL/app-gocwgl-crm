@@ -3,8 +3,11 @@
 import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import { siHubspot, siZoho } from "simple-icons";
 import { GHL_MARK } from "../lib/crmLogos";
-import { Badge, Button, Icon, LoadState, SegmentedControl, TabBar, type TabOption } from "@/components/ui";
+import { Badge, Button, Icon, Loading, LoadState, SegmentedControl, TabBar, type IconName, type TabOption } from "@/components/ui";
 import {
+  CRM_BUILD_FAQ,
+  CRM_BUILD_OFFER,
+  CRM_BUILD_STEPS,
   CRM_CARE_PLAN,
   CRM_FAQ,
   CRM_FEATURE_FROM_CENTS,
@@ -20,6 +23,7 @@ import {
   crmPlanSummary,
   crmPlansFor,
   canUpgradeCrm,
+  pricedInBlueprint,
   type CrmPackageKey,
   type CrmPaymentPlanKey,
 } from "@/data/portal";
@@ -35,7 +39,7 @@ import { BuildCards } from "../components/BuildCards";
 import { CrmRequestModal } from "../components/CrmRequestModal";
 import { PayConfirmModal } from "../components/PayConfirmModal";
 import { usePortal } from "../state/PortalContext";
-import { useShowPackages } from "../lib/vaAccess";
+import { useCrmTiers, useShowPackages } from "../lib/vaAccess";
 
 type CrmOffer = (typeof OFFERED_CRM_PACKAGES)[number];
 /** What a client can request: a package, or (with a Growth CRM) the upgrade to Premium. */
@@ -78,6 +82,7 @@ export function useHasCrm(): boolean {
 export function CrmSection() {
   const { query, builds, requests, tab, showPackages, launched } = useCrmTab();
   const { update, readOnly } = usePortal();
+  const { tiers } = useCrmTiers();
   const openTodos = (usePortalTodos().data ?? []).filter((t) => !t.done).length;
   const setPicked = (crmView: CrmTab) => update({ crmView });
 
@@ -89,7 +94,7 @@ export function CrmSection() {
         onChange={setPicked}
         options={([
           { value: "builds", label: "Your CRM builds", hint: "In progress and live", icon: "rocket", count: builds.length },
-          { value: "packages", label: "Get a CRM", hint: "Packages and pricing", icon: "sparkle", tone: "purple" },
+          { value: "packages", label: "Get a CRM", hint: tiers ? "Packages and pricing" : "What’s included and pricing", icon: "sparkle", tone: "purple" },
           { value: "progress", label: "Build progress", hint: "Timelines and your to-dos", icon: "gauge", tone: "brand", count: openTodos || undefined },
           { value: "revisions", label: "Revisions", hint: "Change what’s built", icon: "edit", tone: "cyan" },
           { value: "features", label: "New features", hint: "Add something new", icon: "bolt", tone: "orange" },
@@ -110,7 +115,7 @@ export function CrmSection() {
           query={query}
           loadingText="Loading your CRM builds…"
           isEmpty={!builds.length && !requests.length}
-          empty={showPackages ? "No CRM builds yet. See Get a CRM for the packages, and request one to start." : "No CRM builds yet."}
+          empty={showPackages ? `No CRM builds yet. See Get a CRM ${tiers ? "for the packages, and request one" : "to request one"} to start.` : "No CRM builds yet."}
         >
           {requests.length > 0 && (
             <section className="card stack stack--10">
@@ -166,6 +171,7 @@ function CrmRequestRow({ request: r, readOnly }: { request: ClientCrmRequestOut;
   const [paying, setPaying] = useState<"" | "confirm" | "other-name">("");
   const pkg = CRM_PACKAGES[r.package as CrmPackageKey];
   const inv = r.invoice;
+  const byHand = pricedInBlueprint(r.package);
   const payment = inv ? (PAYMENT[inv.status] ?? { label: inv.status, tone: "neutral" as Tone }) : null;
 
   return (
@@ -184,7 +190,9 @@ function CrmRequestRow({ request: r, readOnly }: { request: ClientCrmRequestOut;
               ? r.package === "upgrade"
                 ? "Discovery call booked · your invoice comes after you approve the quote"
                 : "Discovery call booked · if we’re a good fit, your $500 Blueprint invoice comes next"
-              : "Your team will review it before your call"}
+              : byHand && r.status === "started"
+                ? "Your build has started · see Build progress"
+                : "Your team will review it before your call"}
         </span>
       </div>
       {payment ? (
@@ -192,7 +200,7 @@ function CrmRequestRow({ request: r, readOnly }: { request: ClientCrmRequestOut;
           {payment.label}
         </Badge>
       ) : (
-        <Badge tone="neutral">Not invoiced yet</Badge>
+        <Badge tone="neutral">{byHand ? "Priced in your Blueprint" : "Not invoiced yet"}</Badge>
       )}
       {inv?.paymentUrl && !readOnly && (
         <>
@@ -221,21 +229,30 @@ function CrmRequestRow({ request: r, readOnly }: { request: ClientCrmRequestOut;
  */
 function CrmPackages({ onRequested }: { onRequested: () => void }) {
   const { readOnly } = usePortal();
-  const [requesting, setRequesting] = useState<{ plan: CrmPaymentPlanKey; pkg: CrmChoice } | null>(null);
+  const [requesting, setRequesting] = useState<{ plan: CrmPaymentPlanKey; pkg: CrmChoice | "build" } | null>(null);
   // A client paying for Growth (first payment made, no Premium yet) can upgrade it to Premium, for the difference.
   const canUpgrade = canUpgradeCrm(usePortalCrmRequests().data ?? []);
+  // Clients who joined after Growth and Premium get the one custom CRM offer instead.
+  const { known, tiers } = useCrmTiers();
 
-  const request = readOnly ? undefined : (plan: CrmPaymentPlanKey = "one_time", pkg: CrmChoice = "growth") => setRequesting({ plan, pkg });
+  const request = readOnly ? undefined : (plan: CrmPaymentPlanKey = "one_time", pkg: CrmChoice | "build" = tiers ? "growth" : "build") => setRequesting({ plan, pkg });
 
+  if (!known) return <Loading text="Loading…" />;
   return (
     <div className="crm-offer">
-      <CrmHero onRequest={request && (() => request())} />
+      <CrmHero tiers={tiers} onRequest={request && (() => request())} />
       <CrmExplainer />
       <WhyOwnCrm />
-      <CrmPackageCards onRequest={request} canUpgrade={canUpgrade} />
-      <CostComparison />
-      <CrmSteps />
-      <CrmFaq />
+      {tiers ? (
+        <>
+          <CrmPackageCards onRequest={request} canUpgrade={canUpgrade} />
+          <CostComparison />
+        </>
+      ) : (
+        <CrmBuildCard onRequest={request && (() => request())} />
+      )}
+      <CrmSteps steps={tiers ? CRM_STEPS : CRM_BUILD_STEPS} />
+      <CrmFaq items={tiers ? CRM_FAQ : CRM_BUILD_FAQ} />
       {request && (
         <section className="crm-cta">
           <div className="stack stack--4">
@@ -325,7 +342,7 @@ function CrmExplainer() {
 }
 
 /** Top of the CRM offer: the hook, Request a CRM, and three quick facts. */
-function CrmHero({ onRequest }: { onRequest?: () => void }) {
+function CrmHero({ tiers, onRequest }: { tiers: boolean; onRequest?: () => void }) {
   const facts = [
     { value: "$0", label: "monthly or per-login fees" },
     { value: "Unlimited", label: "team logins" },
@@ -352,11 +369,13 @@ function CrmHero({ onRequest }: { onRequest?: () => void }) {
             </Button>
           )}
           <a className="crm-intro__link" href="#crm-packages">
-            See packages <Icon name="chevronDown" size={15} />
+            {tiers ? "See packages" : "See the price"} <Icon name="chevronDown" size={15} />
           </a>
-          <a className="crm-intro__link" href="#crm-cost">
-            Compare the cost <Icon name="chevronDown" size={15} />
-          </a>
+          {tiers && (
+            <a className="crm-intro__link" href="#crm-cost">
+              Compare the cost <Icon name="chevronDown" size={15} />
+            </a>
+          )}
         </div>
       </div>
       <dl className="crm-intro__facts">
@@ -736,28 +755,7 @@ function CrmPackageCards({
             <span className="crm-pkg__section-title">What’s included</span>
             {p.groupsLead && <span className="crm-pkg__lead-pill">{p.groupsLead}</span>}
           </div>
-          <div className="crm-pkg__groups">
-            {groups.map((g) => (
-              <div className="crm-pkg__group" key={g.title}>
-                <div className="crm-pkg__group-head">
-                  <span className="crm-pkg__group-icon">
-                    <Icon name={g.icon} size={16} />
-                  </span>
-                  <span className="crm-pkg__group-title">{g.title}</span>
-                </div>
-                <ul className="crm-pkg__list">
-                  {g.items.map((item) => (
-                    <li key={item}>
-                      <span className="crm-plan__check">
-                        <Icon name="check" size={11} strokeWidth={3} />
-                      </span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+          <PackageGroups groups={groups} />
           {p.limits && (
             <p className="crm-pkg__limits">
               <Icon name="help" size={15} />
@@ -767,64 +765,173 @@ function CrmPackageCards({
         </div>
       </article>
 
-      <div className="crm-shared">
-        <span className="crm-pkg__section-title">Included with both packages</span>
-        <div className="crm-shared__grid">
-          <div className="crm-shared__card">
-            <div className="crm-shared__card-head">
-              <span className="crm-shared__icon">
-                <Icon name="clipboard" size={16} />
-              </span>
-              <h3 className="crm-shared__title">What the price covers</h3>
-            </div>
-            <ol className="crm-pkg__covers">
-              {CRM_PRICE_BREAKDOWN.map((item, i) => (
-                <li key={item}>
-                  <span className="crm-pkg__covers-num">{i + 1}</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ol>
+      <CrmSharedTerms tiers note={p.note} />
+    </section>
+  );
+}
+
+/** What a package or build includes, in headed groups. */
+function PackageGroups({ groups }: { groups: Array<{ title: string; icon: IconName; items: string[] }> }) {
+  return (
+    <div className="crm-pkg__groups">
+      {groups.map((g) => (
+        <div className="crm-pkg__group" key={g.title}>
+          <div className="crm-pkg__group-head">
+            <span className="crm-pkg__group-icon">
+              <Icon name={g.icon} size={16} />
+            </span>
+            <span className="crm-pkg__group-title">{g.title}</span>
           </div>
-          <div className="crm-shared__card crm-shared__card--care">
-            <div className="crm-shared__card-head">
-              <span className="crm-shared__icon crm-shared__icon--green">
-                <Icon name="shield" size={16} />
-              </span>
-              <h3 className="crm-shared__title">Care plan after launch</h3>
-              <span className="crm-plan__care-free">First year free</span>
-            </div>
+          <ul className="crm-pkg__list">
+            {g.items.map((item) => (
+              <li key={item}>
+                <span className="crm-plan__check">
+                  <Icon name="check" size={11} strokeWidth={3} />
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Under the packages or the build: what the price covers, the Care plan and new features. */
+function CrmSharedTerms({ tiers, note }: { tiers: boolean; note?: string }) {
+  return (
+    <div className="crm-shared">
+      <span className="crm-pkg__section-title">{tiers ? "Included with both packages" : "Included with every build"}</span>
+      <div className="crm-shared__grid">
+        <div className="crm-shared__card">
+          <div className="crm-shared__card-head">
+            <span className="crm-shared__icon">
+              <Icon name="clipboard" size={16} />
+            </span>
+            <h3 className="crm-shared__title">What the price covers</h3>
+          </div>
+          <ol className="crm-pkg__covers">
+            {CRM_PRICE_BREAKDOWN.map((item, i) => (
+              <li key={item}>
+                <span className="crm-pkg__covers-num">{i + 1}</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="crm-shared__card crm-shared__card--care">
+          <div className="crm-shared__card-head">
+            <span className="crm-shared__icon crm-shared__icon--green">
+              <Icon name="shield" size={16} />
+            </span>
+            <h3 className="crm-shared__title">Care plan after launch</h3>
+            {tiers && <span className="crm-plan__care-free">First year free</span>}
+          </div>
+          {tiers ? (
             <span className="crm-pkg__care-price">
               {formatCents(CRM_CARE_PLAN.priceCents)}
               <small>/year after that</small>
             </span>
-            <ul className="crm-pkg__list">
-              {CRM_CARE_PLAN.includes.map((item) => (
-                <li key={item}>
-                  <span className="crm-plan__check">
-                    <Icon name="check" size={11} strokeWidth={3} />
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
+          ) : (
+            <span className="text-small">{CRM_BUILD_OFFER.care}</span>
+          )}
+          <ul className="crm-pkg__list">
+            {CRM_CARE_PLAN.includes.map((item) => (
+              <li key={item}>
+                <span className="crm-plan__check">
+                  <Icon name="check" size={11} strokeWidth={3} />
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      {note && (
+        <p className="crm-pkg__note">
+          <Icon name="sparkle" size={14} />
+          <span>
+            <strong>New features from {formatCents(CRM_FEATURE_FROM_CENTS)}.</strong> {note}
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The one custom CRM offer (Blueprint & Build), for clients who joined after Growth and Premium. */
+function CrmBuildCard({ onRequest }: { onRequest?: () => void }) {
+  const p = CRM_PACKAGES.build;
+  const offer = CRM_BUILD_OFFER;
+  return (
+    <section className="crm-block" id="crm-packages">
+      <header className="crm-block__head crm-block__head--center">
+        <span className="crm-block__kicker">{p.kind}</span>
+        <h2 className="crm-block__title">{offer.title}</h2>
+        <p className="crm-block__lead">{offer.price}</p>
+      </header>
+      <article className="crm-pkg crm-tier--growth">
+        <div className="crm-pkg__head">
+          <div className="crm-pkg__intro">
+            <span className="crm-pkg__kind">{p.kind}</span>
+            <div className="crm-pkg__name-row">
+              <h3 className="crm-pkg__name">{p.label}</h3>
+            </div>
+            <p className="crm-pkg__tagline">{p.tagline}</p>
+            <div className="crm-pkg__audience">
+              <Icon name="users" size={15} />
+              <span>{p.audience}</span>
+            </div>
+            <ul className="crm-pkg__facts">
+              <li className="crm-pkg__fact">
+                <Icon name="clock" size={14} /> {p.timeline}
+              </li>
+              <li className="crm-pkg__fact">
+                <Icon name="users" size={14} /> Unlimited team logins
+              </li>
+              <li className="crm-pkg__fact">
+                <Icon name="shield" size={14} /> 90 days of priority support
+              </li>
+              <li className="crm-pkg__fact">
+                <Icon name="dollar" size={14} /> No subscription or per-login fees
+              </li>
             </ul>
           </div>
-        </div>
-        {p.note && (
-          <p className="crm-pkg__note">
-            <Icon name="sparkle" size={14} />
-            <span>
-              <strong>New features from {formatCents(CRM_FEATURE_FROM_CENTS)}.</strong> {p.note}
+          <div className="crm-pkg__buy">
+            <span className="crm-pkg__label">Custom CRM builds start at</span>
+            <span className="crm-pkg__amount">{formatCents(p.priceCents)}</span>
+            <span className="crm-pkg__total">{offer.larger}</span>
+            <span className="crm-pkg__total">{offer.payment}</span>
+            {onRequest && (
+              <Button variant="primary" size="lg" block aria-haspopup="dialog" onClick={onRequest}>
+                Request a CRM
+                <Icon name="arrowRight" strokeWidth={2.4} />
+              </Button>
+            )}
+            <span className="crm-pkg__fine">
+              <Icon name="shield" size={13} /> Free discovery call first. $500 starts your Blueprint and is deducted from your build.
             </span>
+          </div>
+        </div>
+        <div className="crm-pkg__body">
+          <div className="crm-pkg__body-head">
+            <span className="crm-pkg__section-title">What a custom CRM can include</span>
+          </div>
+          <PackageGroups groups={offer.groups ?? []} />
+          <p className="crm-pkg__limits">
+            <Icon name="help" size={15} />
+            <span>Your Blueprint sets what goes into your CRM.</span>
           </p>
-        )}
-      </div>
+        </div>
+      </article>
+      <CrmSharedTerms tiers={false} note={p.note} />
     </section>
   );
 }
 
 /** How a CRM build goes, step by step. */
-function CrmSteps() {
+function CrmSteps({ steps }: { steps: typeof CRM_STEPS }) {
   return (
     <section className="crm-block">
       <header className="crm-block__head">
@@ -832,7 +939,7 @@ function CrmSteps() {
         <h2 className="crm-block__title">From first call to go-live</h2>
       </header>
       <ol className="crm-steps">
-        {CRM_STEPS.map((s, i) => (
+        {steps.map((s, i) => (
           <li className="crm-steps__step" key={s.title}>
             <span className="crm-steps__num">{i + 1}</span>
             <h3 className="crm-steps__title">{s.title}</h3>
@@ -845,7 +952,7 @@ function CrmSteps() {
 }
 
 /** Common questions about CRM builds. */
-function CrmFaq() {
+function CrmFaq({ items }: { items: typeof CRM_FAQ }) {
   return (
     <section className="crm-block">
       <header className="crm-block__head">
@@ -853,7 +960,7 @@ function CrmFaq() {
         <h2 className="crm-block__title">Good to know</h2>
       </header>
       <div className="crm-faq">
-        {CRM_FAQ.map((f) => (
+        {items.map((f) => (
           <details className="crm-faq__item" key={f.q}>
             <summary>
               <span>{f.q}</span>
