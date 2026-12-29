@@ -55,7 +55,11 @@ const RESUME: Policy = { ...APP, "frame-src": ["'self'", "blob:", TURNSTILE, "ht
 // Booking pages, forms and surveys are embedded on clients' own websites.
 const PUBLIC: Policy = { ...APP, "frame-ancestors": ["*"] };
 
-const header = (policy: Policy) => [{ key: "Content-Security-Policy", value: csp(policy) }];
+const header = (policy: Policy) => [
+  { key: "Content-Security-Policy", value: csp(policy) },
+  // The app never uses these; neither may anything it embeds.
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+];
 
 const nextConfig: NextConfig = {
   experimental: {
