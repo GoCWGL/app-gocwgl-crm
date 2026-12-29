@@ -46,10 +46,9 @@ export type AdminTab =
   | "feedback"
   | "clientFeedback"
   | "jobs"
-  | "funnels"
   | "settings";
 
-/** The pages inside the CRM Requests menu, in tab order. */
+/** The pages inside the Blueprint Requests menu, in tab order. */
 export const CRM_TABS: AdminTab[] = ["progress", "media"];
 /** The pages inside the Dashboard menu, in tab order. */
 export const DASHBOARD_TABS: AdminTab[] = ["dashboard", "reporting"];
@@ -67,9 +66,9 @@ export const TAB_GROUPS: Array<{
     ],
   },
   {
-    label: "CRM Requests",
+    label: "Blueprint Requests",
     tabs: [
-      { tab: "progress", label: "Build progress", hint: "CRM builds and requests", icon: "rocket", tone: "brand" },
+      { tab: "progress", label: "Build progress", hint: "Builds and Blueprint requests", icon: "rocket", tone: "brand" },
       { tab: "media", label: "Client media", hint: "Files clients shared", icon: "folder", tone: "indigo" },
     ],
   },
@@ -94,9 +93,8 @@ export const ADMIN_PAGES: Record<AdminTab, { title: string; subtitle: string }> 
   distributions: { title: "Declare Distribution", subtitle: "Dividends, returns of capital and exit payouts: declare them, withhold tax and track every payment." },
   investorUpdates: { title: "Investor Updates & KPIs", subtitle: "Monthly and quarterly updates. Shareholders see them once you publish." },
   dataRoom: { title: "Data Room & Governance", subtitle: "Legal, tax and board documents, and who can open each one." },
-  progress: { title: "CRM Requests", subtitle: "Build progress: track the system you’re building for each paid client and share the progress with them." },
-  funnels: { title: "Funnel Requests", subtitle: "Funnels clients asked for from their portal: what they want, whether it’s paid, and a way to start the build." },
-  media: { title: "CRM Requests", subtitle: "Client media: one folder per client. Files your clients upload from their portal land here." },
+  progress: { title: "Blueprint Requests", subtitle: "Build progress: track the system you’re building for each paid client and share the progress with them." },
+  media: { title: "Blueprint Requests", subtitle: "Client media: one folder per client. Files your clients upload from their portal land here." },
   email: { title: "Email", subtitle: "Send emails to one contact, a tag or everyone in a stage." },
   forms: { title: "Forms", subtitle: "Build forms for your landing pages. Every submission lands in your CRM." },
   surveys: { title: "Surveys", subtitle: "Build surveys and quizzes with your own questions, then embed them on any page." },
@@ -133,7 +131,6 @@ export type MenuKey =
   | "reporting"
   | "progress"
   | "media"
-  | "funnels"
   | "jobs"
   | "contacts"
   | "vas"
@@ -150,9 +147,8 @@ export type MenuKey =
 export const MENUS: Array<{ key: MenuKey; label: string; group: string; hint?: string }> = [
   { key: "dashboard", label: "Dashboard › Overview", group: "Overview" },
   { key: "reporting", label: "Dashboard › Reports", group: "Overview" },
-  { key: "progress", label: "CRM Requests › Build progress", group: "Overview" },
-  { key: "media", label: "CRM Requests › Client media", group: "Overview" },
-  { key: "funnels", label: "Funnel Requests", group: "Overview" },
+  { key: "progress", label: "Blueprint Requests › Build progress", group: "Overview" },
+  { key: "media", label: "Blueprint Requests › Client media", group: "Overview" },
   { key: "jobs", label: "Job Postings", group: "Overview" },
   { key: "contacts", label: "Leads & Clients", group: "People", hint: "Leads, client directory, live status, training, SOPs, announcements, feedback and tags" },
   { key: "vas", label: "VAs", group: "People", hint: "VA directory, live status, training and SOPs" },
@@ -226,6 +222,5 @@ export const TAB_MENU: Record<AdminTab, MenuKey | null> = {
   feedback: "contacts",
   clientFeedback: "contacts",
   jobs: "jobs",
-  funnels: "funnels",
   settings: null,
 };

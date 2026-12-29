@@ -43,9 +43,7 @@ import {
 import { useMe } from "@/utils/hooks/useUsers";
 import { contactName } from "../../lib/contacts";
 import { useAdmin } from "../../state/AdminContext";
-import { AddChecklist, BUILD_TEMPLATES, ChecklistOptions, type BuildKind, type TemplateKey } from "./ChecklistPicker";
-import { FunnelRequestsPanel, openFunnelRequests } from "./FunnelRequestsPanel";
-import { useAdminFunnels } from "@/utils/hooks/usePortal";
+import { AddChecklist, BUILD_TEMPLATES, ChecklistOptions, type TemplateKey } from "./ChecklistPicker";
 import { DeleteBuildModal } from "./DeleteBuildModal";
 import { CrmRequestsPanel } from "./CrmRequestsPanel";
 import { BuildCompletion } from "./BuildCompletion";
@@ -63,22 +61,19 @@ type Row = {
 
 /**
  * Builds for clients (a client can have several), with an editable phase/task timeline.
- * CRM Requests shows the CRM builds and CRM requests; Funnel Requests shows the funnel builds and funnel requests.
+ * Blueprint Requests: every build (a CRM, a funnel, whatever the Blueprint calls for) and the clients' requests.
  */
-export function ProgressSection({ kind }: { kind: BuildKind }) {
+export function ProgressSection() {
   const { state, update } = useAdmin();
   const canWrite = canWriteCrm(useMe().data);
   const projects = useProjects();
   const paid = useAllContacts({ stage: "paid" });
   const start = useStartProject();
-  const newCrm = (useCrmRequests().data ?? []).filter((r) => r.status === "new").length;
-  const newFunnels = openFunnelRequests(useAdminFunnels(undefined, kind === "funnel").data ?? []).filter((f) => !f.projectId).length;
-  const newRequests = kind === "crm" ? newCrm : newFunnels;
-  // Funnel requests waiting on you: paid and not built yet, or still awaiting payment or a quote.
-  const [template, setTemplate] = useState<TemplateKey>(BUILD_TEMPLATES[kind][0]);
+  const newRequests = (useCrmRequests().data ?? []).filter((r) => r.status === "new").length;
+  const [template, setTemplate] = useState<TemplateKey>(BUILD_TEMPLATES[0]);
   const [confirmStart, setConfirmStart] = useState(false);
   const templateName = (useProjectTemplates().data ?? []).find((t) => t.key === template)?.name ?? "this build";
-  const summaries = (projects.data ?? []).filter((p) => p.kind === kind);
+  const summaries = projects.data ?? [];
   const paidClients = paid.data ?? [];
   const emailOf = (id: string) => paidClients.find((c) => c.id === id)?.email ?? "";
   // Every build (oldest first per client), plus paid clients who have none yet.
@@ -90,9 +85,9 @@ export function ProgressSection({ kind }: { kind: BuildKind }) {
       email: emailOf(p.contactId),
       build: p,
     })),
-    // Paid clients with no build of any kind yet (on both pages, so either kind can be started).
+    // Paid clients with no build yet.
     ...paidClients
-      .filter((c) => !(projects.data ?? []).some((p) => p.contactId === c.id))
+      .filter((c) => !summaries.some((p) => p.contactId === c.id))
       .map((c): Row => ({
         key: c.id,
         clientId: c.id,
@@ -129,14 +124,12 @@ export function ProgressSection({ kind }: { kind: BuildKind }) {
       <div className="card card--flat board board--bar-only">
         <div className="board__bar">
           <Tabs<typeof state.progressView>
-            label={kind === "crm" ? "Build progress" : "Funnel builds"}
+            label="Build progress"
             value={state.progressView}
             onChange={(progressView) => update({ progressView })}
             options={[
-              { value: "builds", label: "Builds", hint: kind === "crm" ? "CRMs you're building" : "Funnels you're building", icon: "rocket", count: summaries.length },
-              kind === "crm"
-                ? { value: "requests", label: "CRM requests", hint: "New ones to review", icon: "users", tone: "sky", count: newRequests }
-                : { value: "requests", label: "Funnel requests", hint: "From client portals", icon: "funnel", tone: "purple", count: newRequests },
+              { value: "builds", label: "Builds", hint: "Systems you're building", icon: "rocket", count: summaries.length },
+              { value: "requests", label: "Blueprint requests", hint: "New ones to review", icon: "users", tone: "sky", count: newRequests },
             ]}
           />
           {canWrite && (
@@ -150,7 +143,7 @@ export function ProgressSection({ kind }: { kind: BuildKind }) {
       </div>
 
       {state.progressView === "requests" ? (
-        kind === "crm" ? <CrmRequestsPanel canWrite={canWrite} /> : <FunnelRequestsPanel canWrite={canWrite} />
+        <CrmRequestsPanel canWrite={canWrite} />
       ) : (
         <LoadState query={paid} isEmpty={!rows.length} empty="No builds yet. They show up here once a client pays, or start one with New build.">
           <div className="split">
@@ -191,7 +184,7 @@ export function ProgressSection({ kind }: { kind: BuildKind }) {
                 <p className="text-muted">
                   Pick what you are building. Each checklist lists everything to check; you can rename phases and add tasks after.
                 </p>
-                {canWrite && <ChecklistOptions value={template} onChange={setTemplate} only={BUILD_TEMPLATES[kind]} />}
+                {canWrite && <ChecklistOptions value={template} onChange={setTemplate} only={BUILD_TEMPLATES} />}
                 <FormError error={start.error} />
                 {canWrite && (
                   <Button
@@ -400,25 +393,6 @@ function ProjectDetails({
           </div>
           {isAdmin ? (
             <>
-              {/* Where the client finds this build in their portal: the Funnels page or the CRM page. */}
-              <Field label={<span className="kicker kicker--sm">SHOWS UNDER</span>} htmlFor="pg-kind">
-                <Select
-                  id="pg-kind"
-                  size="sm"
-                  value={project.kind}
-                  options={[
-                    { value: "funnel", label: "Funnels" },
-                    { value: "crm", label: "CRM" },
-                  ]}
-                  disabled={updateProject.isPending}
-                  onChange={(e) =>
-                    updateProject.mutate({
-                      projectId: project.id,
-                      body: { kind: e.target.value as ProjectOut["kind"] },
-                    })
-                  }
-                />
-              </Field>
               <Field label={<span className="kicker kicker--sm">STATUS</span>} htmlFor="pg-status">
                 <Select
                   id="pg-status"

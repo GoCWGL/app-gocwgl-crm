@@ -9,9 +9,9 @@ import { useUpdateContact } from "@/utils/hooks/useContacts";
 import { useMe } from "@/utils/hooks/useUsers";
 import { useAdmin } from "../state/AdminContext";
 
-type PackageKey = "showCrmPackages" | "showFunnelPackages" | "showVaPackages";
+type PackageKey = "showCrmPackages" | "showVaPackages";
 
-/** `fallback`: whether it shows before the team has set it (System Blueprint and VA do; Funnel doesn't). */
+/** `fallback`: whether it shows before the team has set it. */
 const PACKAGES: Array<{ key: PackageKey; label: string; menu: string; on: string; off: string; fallback: boolean }> = [
   {
     key: "showCrmPackages",
@@ -20,14 +20,6 @@ const PACKAGES: Array<{ key: PackageKey; label: string; menu: string; on: string
     on: "They see the System Blueprint menu with Request Blueprint and its price. On when they applied for a Blueprint.",
     off: "Hidden: no System Blueprint menu and no new Blueprint requests; builds or requests they already have still show. Off when they signed up for a VA.",
     fallback: true,
-  },
-  {
-    key: "showFunnelPackages",
-    label: "Funnel menu",
-    menu: "The Funnel menu",
-    on: "They see the Funnel menu: Request Funnel with the packages and prices, their funnel builds and Build progress.",
-    off: "Hidden (the default): no Funnel menu in their portal, so no funnel packages, funnel builds or funnel requests.",
-    fallback: false,
   },
   {
     key: "showVaPackages",
@@ -39,7 +31,7 @@ const PACKAGES: Array<{ key: PackageKey; label: string; menu: string; on: string
   },
 ];
 
-/** Per-client switches for their portal: the System Blueprint menu, the Funnel menu, the Hire a VA menu and Beta tester. Sign-up sets CRM and VA from what the client picked. Each asks to confirm. */
+/** Per-client switches for their portal: the System Blueprint menu, the Hire a VA menu and Beta tester. Sign-up sets CRM and VA from what the client picked. Each asks to confirm. */
 export function PortalMenuCard({ contact: c }: { contact: ContactOut }) {
   const { update } = useAdmin();
   const canWrite = canWriteCrm(useMe().data);

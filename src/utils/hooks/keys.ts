@@ -81,7 +81,6 @@ export const qk = {
   clientTodos: (id: string) => ["client", id, "todos"] as const,
   clientReports: (id: string) => ["client", id, "reports"] as const,
   clientHealth: (id: string) => ["client", id, "health"] as const,
-  adminFunnels: ["admin-funnels"] as const,
 
   referrals: ["referrals"] as const,
   affiliateProgram: ["affiliate-program"] as const,
@@ -117,8 +116,6 @@ export const qk = {
   // Portal (keyed by the viewed client so "View as client" never mixes caches)
   portal: ["portal"] as const,
   overview: (range: number) => ["portal", "overview", range] as const,
-  portalFunnels: ["portal", "funnels"] as const,
-  funnelCatalog: ["portal", "funnel-catalog"] as const,
   portalTodos: ["portal", "todos"] as const,
   portalBuilds: ["portal", "builds"] as const,
   portalCrmRequests: ["portal", "crm-requests"] as const,

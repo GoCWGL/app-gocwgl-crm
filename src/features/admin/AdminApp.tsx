@@ -79,7 +79,6 @@ const SECTIONS: Record<AdminTab, ComponentType> = {
   investorUpdates: InvestorUpdatesSection,
   dataRoom: DataRoomSection,
   progress: CrmBuildsSection,
-  funnels: FunnelBuildsSection,
   media: MediaSection,
   email: EmailSection,
   forms: FormsSection,
@@ -181,7 +180,7 @@ function AdminLayout() {
   );
 }
 
-/** Menus that hold several pages (Dashboard, CRM Requests): one tab per page the teammate may use. */
+/** Menus that hold several pages (Dashboard, Blueprint Requests): one tab per page the teammate may use. */
 function GroupTabs() {
   const { state, goTo } = useAdmin();
   const me = useMe().data;
@@ -194,12 +193,7 @@ function GroupTabs() {
   return <TabBar label={group.label} value={state.tab} onChange={(t) => goTo(t)} options={options} />;
 }
 
-/** CRM Requests › Build progress: CRM builds and CRM requests. */
+/** Blueprint Requests › Build progress: builds and Blueprint requests. */
 function CrmBuildsSection() {
-  return <ProgressSection kind="crm" />;
-}
-
-/** Funnel Requests: funnel builds and funnel requests (same layout as CRM Requests). */
-function FunnelBuildsSection() {
-  return <ProgressSection kind="funnel" />;
+  return <ProgressSection />;
 }

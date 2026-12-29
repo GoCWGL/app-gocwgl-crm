@@ -53,7 +53,7 @@ function CopyValue({ value, label }: { value: string; label: string }) {
 
 /**
  * Everything linked to this client's account in one place: portal login, billing (with open invoices' payment links),
- * builds, CRM requests, support, and the affiliate side (referral ID, who referred them, payout details).
+ * builds, Blueprint requests, support, and the affiliate side (referral ID, who referred them, payout details).
  */
 export function ContactOverviewCard({ contact: c }: { contact: ContactOut }) {
   const isAdmin = isStaffAdmin(useMe().data);
@@ -156,7 +156,7 @@ export function ContactOverviewCard({ contact: c }: { contact: ContactOut }) {
                     ))
                   : "None"}
               </Row>
-              <Row label="CRM requests">
+              <Row label="Blueprint requests">
                 {crmRequests.length
                   ? crmRequests.map((r) => (
                       <span key={r.id} className="glance__line">

@@ -16,7 +16,7 @@ type Destination = { title: string; steps: readonly string[] };
 
 const DESTINATIONS: Array<[prefix: string, Destination]> = [
   ["/admin", { title: "Opening your CRM", steps: ["Loading contacts", "Syncing your pipeline", "Preparing the dashboard"] }],
-  ["/portal", { title: "Opening your portal", steps: ["Checking your funnels", "Gathering today's leads", "Building your reports"] }],
+  ["/portal", { title: "Opening your portal", steps: ["Checking your builds", "Gathering today's leads", "Building your reports"] }],
   ["/login", { title: "Heading to sign in", steps: ["Securing your connection"] }],
   ["/status", { title: "Checking system status", steps: ["Pinging the platform"] }],
 ];

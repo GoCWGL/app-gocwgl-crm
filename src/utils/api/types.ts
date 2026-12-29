@@ -3507,63 +3507,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/funnels": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Funnels */
-        get: operations["list_funnels_api_admin_funnels_get"];
-        put?: never;
-        /** Create Funnel */
-        post: operations["create_funnel_api_admin_funnels_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/funnels/{funnel_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Funnel */
-        get: operations["get_funnel_api_admin_funnels__funnel_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Funnel */
-        delete: operations["delete_funnel_api_admin_funnels__funnel_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Funnel */
-        patch: operations["update_funnel_api_admin_funnels__funnel_id__patch"];
-        trace?: never;
-    };
-    "/api/admin/funnels/{funnel_id}/build": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Start Funnel Build
-         * @description Start the build for a funnel request (Build progress): its package's checklist, named after the funnel.
-         */
-        post: operations["start_funnel_build_api_admin_funnels__funnel_id__build_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/clients/{contact_id}/todos": {
         parameters: {
             query?: never;
@@ -4284,7 +4227,7 @@ export interface paths {
         };
         /**
          * Inbox
-         * @description The notification bell: clients' CRM and funnel requests, calls booked and support tickets, newest first.
+         * @description The notification bell: clients' Blueprint requests, calls booked and support tickets, newest first.
          */
         get: operations["inbox_api_admin_activity_inbox_get"];
         put?: never;
@@ -6359,82 +6302,6 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/portal/funnels": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** My Funnels */
-        get: operations["my_funnels_api_portal_funnels_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/portal/funnels/catalog": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Catalog */
-        get: operations["catalog_api_portal_funnels_catalog_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/portal/funnels/requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Request Funnel
-         * @description Prices come from the server's catalog. `payment: "now"` returns `payUrl` (the package's Wise link) to send the
-         *     client to; `"invoice"` emails the invoice with that link. 403 `packages_hidden` when the team turned the Funnel packages off.
-         */
-        post: operations["request_funnel_api_portal_funnels_requests_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/portal/funnels/{funnel_id}/request": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Edit Funnel Request */
-        put: operations["edit_funnel_request_api_portal_funnels__funnel_id__request_put"];
-        post?: never;
-        /**
-         * Cancel Funnel Request
-         * @description Withdraws a request that is still waiting for a quote or payment; its invoice is voided.
-         */
-        delete: operations["cancel_funnel_request_api_portal_funnels__funnel_id__request_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -8611,57 +8478,6 @@ export interface components {
             /** Email */
             email: string;
             invoice: components["schemas"]["CrmRequestInvoiceOut"] | null;
-        };
-        /** AdminFunnelCreate */
-        AdminFunnelCreate: {
-            /**
-             * Contactid
-             * Format: uuid
-             */
-            contactId: string;
-            /** Name */
-            name: string;
-            /** Type */
-            type: string;
-            /**
-             * Goal
-             * @default
-             */
-            goal?: string;
-            /** @default build */
-            status?: components["schemas"]["FunnelStatus"];
-            /**
-             * Url
-             * @default
-             */
-            url?: string;
-        };
-        /** AdminFunnelUpdate */
-        AdminFunnelUpdate: {
-            /** Name */
-            name?: string | null;
-            /** Goal */
-            goal?: string | null;
-            status?: components["schemas"]["FunnelStatus"] | null;
-            /** Url */
-            url?: string | null;
-            /** Visits */
-            visits?: number | null;
-            /** Revenuecents */
-            revenueCents?: number | null;
-            /** Progresspct */
-            progressPct?: number | null;
-            /** Note */
-            note?: string | null;
-            /** Links */
-            links?: components["schemas"]["FunnelLink"][] | null;
-            /** Steps */
-            steps?: [
-                string,
-                number
-            ][] | null;
-            /** Quotecents */
-            quoteCents?: number | null;
         };
         /** AdminPayoutOut */
         AdminPayoutOut: {
@@ -11218,11 +11034,6 @@ export interface components {
              */
             showCrmPackages?: boolean;
             /**
-             * Showfunnelpackages
-             * @default false
-             */
-            showFunnelPackages?: boolean;
-            /**
              * Showvapackages
              * @default true
              */
@@ -11314,8 +11125,6 @@ export interface components {
             onboarded?: boolean | null;
             /** Showcrmpackages */
             showCrmPackages?: boolean | null;
-            /** Showfunnelpackages */
-            showFunnelPackages?: boolean | null;
             /** Showvapackages */
             showVaPackages?: boolean | null;
             /** Betatester */
@@ -11903,8 +11712,6 @@ export interface components {
         };
         /** EmbedIn */
         EmbedIn: {
-            /** Funnelid */
-            funnelId?: string | null;
             kind: components["schemas"]["EmbedKind"];
             /** Label */
             label: string;
@@ -11923,8 +11730,6 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /** Funnelid */
-            funnelId: string | null;
             /** Kind */
             kind: string;
             /** Label */
@@ -11943,8 +11748,6 @@ export interface components {
         };
         /** EmbedPatch */
         EmbedPatch: {
-            /** Funnelid */
-            funnelId?: string | null;
             /** Label */
             label?: string | null;
             /** Code */
@@ -12508,115 +12311,6 @@ export interface components {
             /** Raisedcents */
             raisedCents: number;
         };
-        /** FunnelCatalogOut */
-        FunnelCatalogOut: {
-            /** Types */
-            types: {
-                [key: string]: unknown;
-            };
-            /** Packages */
-            packages: {
-                [key: string]: unknown;
-            };
-            /** Monitoringpricecents */
-            monitoringPriceCents: number;
-            /** Vip */
-            vip: boolean;
-        };
-        /** FunnelLink */
-        FunnelLink: {
-            /** Label */
-            label: string;
-            /** Url */
-            url: string;
-        };
-        /** FunnelOut */
-        FunnelOut: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Contactid
-             * Format: uuid
-             */
-            contactId: string;
-            /** Name */
-            name: string;
-            /** Type */
-            type: string;
-            /** Goal */
-            goal: string;
-            /** Status */
-            status: string;
-            /** Url */
-            url: string;
-            /** Visits */
-            visits: number;
-            /** Revenuecents */
-            revenueCents: number;
-            /** Progresspct */
-            progressPct: number;
-            /** Pricecents */
-            priceCents: number;
-            /** Invoiceid */
-            invoiceId: string | null;
-            /** Note */
-            note: string;
-            /** Links */
-            links: {
-                [key: string]: unknown;
-            }[];
-            /** Steps */
-            steps: unknown[][];
-            /** Request */
-            request: {
-                [key: string]: unknown;
-            } | null;
-            /** Payurl */
-            payUrl: string | null;
-            /** Projectid */
-            projectId: string | null;
-        };
-        /** FunnelRequestIn */
-        FunnelRequestIn: {
-            /**
-             * Typekey
-             * @enum {string}
-             */
-            typeKey: "lead" | "booking" | "webinar" | "sales" | "membership" | "custom";
-            /**
-             * Name
-             * @default
-             */
-            name?: string;
-            /** Offer */
-            offer: string;
-            /**
-             * Audience
-             * @default
-             */
-            audience?: string;
-            /**
-             * Notes
-             * @default
-             */
-            notes?: string;
-            /** Package */
-            package?: ("foundation" | "bundle" | "vip") | null;
-            /**
-             * Payment
-             * @default invoice
-             * @enum {string}
-             */
-            payment?: "now" | "invoice";
-        };
-        /**
-         * FunnelStatus
-         * @enum {string}
-         */
-        FunnelStatus: "quote" | "pay" | "queued" | "build" | "live";
         /** GoogleStartOut */
         GoogleStartOut: {
             /** Url */
@@ -12967,7 +12661,7 @@ export interface components {
              */
             role: "super_admin" | "admin" | "sales" | "viewer" | "shareholder";
             /** Menuaccess */
-            menuAccess?: ("dashboard" | "reporting" | "progress" | "media" | "funnels" | "jobs" | "contacts" | "vas" | "surveys" | "payments" | "affiliates" | "email" | "forms" | "automation" | "calendar" | "bugs")[] | null;
+            menuAccess?: ("dashboard" | "reporting" | "progress" | "media" | "jobs" | "contacts" | "vas" | "surveys" | "payments" | "affiliates" | "email" | "forms" | "automation" | "calendar" | "bugs")[] | null;
         };
         /** InvitationOut */
         InvitationOut: {
@@ -13859,7 +13553,7 @@ export interface components {
         /** MenuAccessChange */
         MenuAccessChange: {
             /** Menuaccess */
-            menuAccess?: ("dashboard" | "reporting" | "progress" | "media" | "funnels" | "jobs" | "contacts" | "vas" | "surveys" | "payments" | "affiliates" | "email" | "forms" | "automation" | "calendar" | "bugs")[] | null;
+            menuAccess?: ("dashboard" | "reporting" | "progress" | "media" | "jobs" | "contacts" | "vas" | "surveys" | "payments" | "affiliates" | "email" | "forms" | "automation" | "calendar" | "bugs")[] | null;
         };
         /** MessageOut */
         MessageOut: {
@@ -14465,10 +14159,6 @@ export interface components {
             buildProgress: number | null;
             /** Builddue */
             buildDue: string | null;
-            /** Funnelslive */
-            funnelsLive: number;
-            /** Funnelstotal */
-            funnelsTotal: number;
             /** Health */
             health: string;
             /** Openinvoices */
@@ -14483,11 +14173,6 @@ export interface components {
              * @default true
              */
             crmTiers?: boolean;
-            /**
-             * Showfunnelpackages
-             * @default false
-             */
-            showFunnelPackages?: boolean;
             /**
              * Showvapackages
              * @default true
@@ -17012,7 +16697,7 @@ export interface components {
              */
             role?: "super_admin" | "admin" | "sales" | "viewer" | "shareholder";
             /** Menuaccess */
-            menuAccess?: ("dashboard" | "reporting" | "progress" | "media" | "funnels" | "jobs" | "contacts" | "vas" | "surveys" | "payments" | "affiliates" | "email" | "forms" | "automation" | "calendar" | "bugs")[] | null;
+            menuAccess?: ("dashboard" | "reporting" | "progress" | "media" | "jobs" | "contacts" | "vas" | "surveys" | "payments" | "affiliates" | "email" | "forms" | "automation" | "calendar" | "bugs")[] | null;
         };
         /** StaffMessageIn */
         StaffMessageIn: {
@@ -30580,261 +30265,6 @@ export interface operations {
             };
         };
     };
-    list_funnels_api_admin_funnels_get: {
-        parameters: {
-            query?: {
-                contact_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Response List Funnels Api Admin Funnels Get */
-                        data: components["schemas"]["FunnelOut"][];
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    create_funnel_api_admin_funnels_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminFunnelCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["FunnelOut"];
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    get_funnel_api_admin_funnels__funnel_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                funnel_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["FunnelOut"];
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    delete_funnel_api_admin_funnels__funnel_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                funnel_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    update_funnel_api_admin_funnels__funnel_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                funnel_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminFunnelUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["FunnelOut"];
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    start_funnel_build_api_admin_funnels__funnel_id__build_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                funnel_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["ProjectOut"];
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     client_todos_api_admin_clients__contact_id__todos_get: {
         parameters: {
             query?: never;
@@ -40441,197 +39871,6 @@ export interface operations {
                         data: components["schemas"]["OverviewOut"];
                     };
                 };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    my_funnels_api_portal_funnels_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Response My Funnels Api Portal Funnels Get */
-                        data: components["schemas"]["FunnelOut"][];
-                    };
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    catalog_api_portal_funnels_catalog_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["FunnelCatalogOut"];
-                    };
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    request_funnel_api_portal_funnels_requests_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FunnelRequestIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["FunnelOut"];
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    edit_funnel_request_api_portal_funnels__funnel_id__request_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                funnel_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FunnelRequestIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["FunnelOut"];
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    cancel_funnel_request_api_portal_funnels__funnel_id__request_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                funnel_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Validation Error */
             422: {

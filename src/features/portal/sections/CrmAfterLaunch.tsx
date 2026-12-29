@@ -31,19 +31,19 @@ const CRM_PARTS = [
   "Something else",
 ];
 
-/** The client's CRM builds that are launched (or complete). */
-function useLaunchedCrms(): ProjectOut[] {
-  return (usePortalBuilds().data ?? []).filter((b) => b.kind === "crm" && (b.status === "Launched" || b.completed));
+/** The client's builds that are launched (or complete). */
+function useLaunchedBuilds(): ProjectOut[] {
+  return (usePortalBuilds().data ?? []).filter((b) => b.status === "Launched" || b.completed);
 }
 
-/** Whether any CRM build is launched: Revisions and New features open then. */
+/** Whether any build is launched: Revisions and New features open then. */
 export function useCrmLaunched(): boolean {
-  return useLaunchedCrms().length > 0;
+  return useLaunchedBuilds().length > 0;
 }
 
 /** Whether a launched CRM is complete (marked by both the client and the team): new features are priced from then. */
 function useCrmComplete(): boolean {
-  return useLaunchedCrms().some((b) => b.completed);
+  return useLaunchedBuilds().some((b) => b.completed);
 }
 
 /** Whether the $800 Care plan applies: an older client's CRM. One built from a Blueprint has its Care plan quoted there. */
@@ -51,7 +51,7 @@ function useSetCarePrice(): boolean {
   const { tiers } = useCrmTiers();
   const requests = usePortalCrmRequests().data ?? [];
   const fromBlueprint = (b: ProjectOut) => requests.some((r) => r.projectId === b.id && pricedInBlueprint(r.package));
-  return !useLaunchedCrms().every(fromBlueprint) && tiers;
+  return !useLaunchedBuilds().filter((b) => b.kind === "crm").every(fromBlueprint) && tiers;
 }
 
 // ----------------------------------------------------------------------------------- Marking the build complete
@@ -61,7 +61,7 @@ function useSetCarePrice(): boolean {
  * confirm theirs once they've checked everything works.
  */
 export function CrmCompletionCards() {
-  const builds = useLaunchedCrms().filter((b) => !b.completed);
+  const builds = useLaunchedBuilds().filter((b) => !b.completed);
   if (!builds.length) return null;
   return (
     <>

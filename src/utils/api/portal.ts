@@ -1,11 +1,5 @@
 import { del, get, patch, post, put } from "./client";
 import type {
-  ProjectOut,
-  AdminFunnelCreate,
-  AdminFunnelUpdate,
-  FunnelCatalogOut,
-  FunnelOut,
-  FunnelRequestIn,
   HealthCheckIn,
   HealthCheckOut,
   HealthCheckPatch,
@@ -25,13 +19,6 @@ export type Range = 7 | 30 | 90;
 
 // ------------------------------------------------------------------ Portal (the API decides whose data this is)
 export const getOverview = (range: Range = 30) => get<OverviewOut>("/portal/overview", { range });
-
-export const listPortalFunnels = () => get<FunnelOut[]>("/portal/funnels");
-export const getFunnelCatalog = () => get<FunnelCatalogOut>("/portal/funnels/catalog");
-export const requestFunnel = (body: FunnelRequestIn) => post<FunnelOut>("/portal/funnels/requests", body);
-export const updateFunnelRequest = (id: string, body: FunnelRequestIn) => put<FunnelOut>(`/portal/funnels/${id}/request`, body);
-/** Only before it's paid for; voids the request's invoice. */
-export const cancelFunnelRequest = (id: string) => del(`/portal/funnels/${id}/request`);
 
 export const listPortalTodos = () => get<TodoOut[]>("/portal/todos");
 export const completeTodo = (id: string) => post<TodoOut>(`/portal/todos/${id}/complete`);
@@ -67,10 +54,3 @@ export const updateIncident = (contactId: string, id: string, body: IncidentPatc
   patch<IncidentOut>(`${client(contactId)}/incidents/${id}`, body);
 export const deleteIncident = (contactId: string, id: string) => del(`${client(contactId)}/incidents/${id}`);
 
-export const listAdminFunnels = (contactId?: string) => get<FunnelOut[]>("/admin/funnels", { contact_id: contactId });
-export const createAdminFunnel = (body: AdminFunnelCreate) => post<FunnelOut>("/admin/funnels", body);
-/** `quoteCents` on a custom request sends the client an invoice. */
-export const updateAdminFunnel = (id: string, body: AdminFunnelUpdate) => patch<FunnelOut>(`/admin/funnels/${id}`, body);
-export const deleteAdminFunnel = (id: string) => del(`/admin/funnels/${id}`);
-/** Starts the build for a funnel request: its package's checklist, named after the funnel. */
-export const startFunnelBuild = (id: string) => post<ProjectOut>(`/admin/funnels/${id}/build`);

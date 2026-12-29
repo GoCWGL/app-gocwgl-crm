@@ -64,7 +64,7 @@ export function ExpensesLink({ data }: { data: ShareholderOverviewOut }) {
 const SOURCES: Record<string, string> = {
   va_fees: "VA maintenance fees",
   subscriptions: "Subscriptions",
-  crm: "CRM requests",
+  crm: "Blueprint requests",
   other: "Other invoices (builds, funnels, one-time)",
 };
 

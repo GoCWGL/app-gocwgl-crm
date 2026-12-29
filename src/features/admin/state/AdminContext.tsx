@@ -57,9 +57,8 @@ export type AdminState = {
   jobRequestId: string;
   /** Open media folder ("" = folder list). */
   mediaFolderId: string;
-  /** Build Progress tab: the builds, clients' funnel requests, or their CRM requests. */
-  /** CRM Requests / Funnel Requests: the builds, or that page's requests ("funnels" is an old link to funnel requests). */
-  progressView: "builds" | "funnels" | "requests";
+  /** Blueprint Requests: the builds, or clients' requests. */
+  progressView: "builds" | "requests";
   /** Referral bonus: client referrals or VA referrals (?referrals=vas opens VA referrals). */
   referralKind: "clients" | "vas";
   /** Selected card on the Build Progress page: a build id, or a client id for a paid client with no build yet. */
@@ -67,7 +66,7 @@ export type AdminState = {
 };
 
 const TABS: AdminTab[] = [
-  "dashboard", "leads", "clients", "vas", "tags", "calendar", "bonuses", "billingOverview", "expenses", "payments", "products", "investorOverview", "shareholders", "capTable", "distributions", "investorUpdates", "dataRoom", "progress", "funnels", "media",
+  "dashboard", "leads", "clients", "vas", "tags", "calendar", "bonuses", "billingOverview", "expenses", "payments", "products", "investorOverview", "shareholders", "capTable", "distributions", "investorUpdates", "dataRoom", "progress", "media",
   "email", "forms", "surveys", "automation", "reporting", "bugs", "status", "training", "sops", "clientStatus", "clientTraining", "clientSops", "announcements", "support", "feedback", "clientFeedback", "jobs",
   "settings",
 ];
@@ -78,7 +77,9 @@ function initialState(params: URLSearchParams | null): AdminState {
   // Tags and Calendar now live in Settings: an old ?tab=tags or ?tab=calendar link opens that Settings tab.
   const inSettings = asked === "tags" || asked === "calendar";
   // Financials & Runway is now part of the shareholder Overview.
-  const tab: AdminTab | null = inSettings ? "settings" : (asked as string | null) === "financials" ? "investorOverview" : asked;
+  // Funnel Requests is part of Blueprint Requests now.
+  const old: Record<string, AdminTab> = { financials: "investorOverview", funnels: "progress" };
+  const tab: AdminTab | null = inSettings ? "settings" : (old[asked ?? ""] ?? asked);
   const section = inSettings ? asked : (params?.get("section") as SettingsTab | null);
   return {
     tab: tab && TABS.includes(tab) && !HIDDEN_TABS.has(tab) ? tab : "dashboard",
@@ -136,8 +137,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       const next = { ...s, ...(typeof patch === "function" ? patch(s) : patch) };
       // Calendar lives in Settings now: every link to it (Dashboard, notifications) opens Settings › Calendar.
       if (next.tab === "calendar") return { ...next, tab: "settings", settingsTab: "calendar" };
-      // Funnel requests moved from Build Progress to their own menu.
-      if (next.tab === "progress" && next.progressView === "funnels") return { ...next, tab: "funnels", progressView: "requests" };
       return next;
     });
   }, []);

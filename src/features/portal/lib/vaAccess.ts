@@ -19,23 +19,11 @@ export function useHasTraining(): { known: boolean; has: boolean } {
 }
 
 /**
- * Whether the team turned on the Funnel menu for this client (the client profile's Portal menu switch). Off by
- * default: until then the whole Funnel menu is hidden and the Funnels page opens the dashboard. `known` is false
- * while loading.
+ * The Blueprint offer ("Request Blueprint") and VA packages ("Request VA") show unless the team turned them off for this client.
  */
-export function useFunnelMenu(): { known: boolean; has: boolean } {
-  const overview = useOverview(30);
-  return { known: overview.isSuccess, has: overview.data?.showFunnelPackages === true };
-}
-
-/**
- * The Blueprint offer ("Request Blueprint") and VA packages ("Request VA") show unless the team turned them off for this client;
- * the Funnel packages ("Request Funnel", with the whole Funnel menu) only once the team turns them on.
- */
-export function useShowPackages(kind: "crm" | "funnels" | "va"): boolean {
+export function useShowPackages(kind: "crm" | "va"): boolean {
   const overview = useOverview(30).data;
   if (kind === "va") return overview?.showVaPackages !== false;
-  if (kind === "funnels") return overview?.showFunnelPackages === true;
   return overview?.showCrmPackages !== false;
 }
 

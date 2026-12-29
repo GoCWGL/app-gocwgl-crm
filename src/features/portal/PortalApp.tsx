@@ -6,7 +6,7 @@ import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { AppShell, PageHeader } from "@/components/layout";
 import { Button, Toast } from "@/components/ui";
 import { HIDDEN_PORTAL_TABS, PORTAL_GROUP_OF, PORTAL_PAGES, VA_ONLY_TABS, type PortalTab } from "@/data/portal";
-import { useFunnelMenu, useHasTraining, useHasVaWork, useVaTools } from "./lib/vaAccess";
+import { useHasTraining, useHasVaWork, useVaTools } from "./lib/vaAccess";
 import { RequireClient, SessionSplash } from "@/utils/auth/guards";
 import { setViewAs, useSession } from "@/utils/auth/session";
 import { useContactsPage } from "@/utils/hooks/useContacts";
@@ -14,7 +14,6 @@ import { useOverview } from "@/utils/hooks/usePortal";
 import { usePresenceHeartbeat } from "@/utils/hooks/useUsers";
 import { useSectionChangeSweep } from "@/utils/navigation";
 import { EmbedCodeDialog } from "./components/EmbedCodeDialog";
-import { FunnelRequestDrawer } from "./components/FunnelRequestDrawer";
 import { PortalSidebar } from "./components/PortalSidebar";
 import { TodoDrawer } from "./components/TodoDrawer";
 import { AccountSection } from "./sections/AccountSection";
@@ -26,7 +25,6 @@ import { BuildSection } from "./sections/BuildSection";
 import { CrmSection, useHasCrm } from "./sections/CrmSection";
 import { AnnouncementsSection, AppointmentsSection, DocumentsSection, FormsSection, RecordingsSection } from "./sections/CrmResources";
 import { DashboardSection } from "./sections/DashboardSection";
-import { FunnelsSection } from "./sections/FunnelsSection";
 import { InvoicesSection } from "./sections/InvoicesSection";
 import { ClientSopsSection, ClientTrainingSection } from "./sections/LearnSections";
 import { RatingsSection } from "./sections/RatingsSection";
@@ -45,7 +43,6 @@ const CRM_ONLY_TABS = new Set<PortalTab>(["recordings", "appointments", "announc
 
 const SECTIONS: Record<PortalTab, ComponentType> = {
   dashboard: DashboardSection,
-  funnels: FunnelsSection,
   crm: CrmSection,
   attendance: AttendanceSection,
   assets: VaAssetsSection,
@@ -157,8 +154,6 @@ function PortalLayout() {
   const vaWork = useHasVaWork();
   // Training opens once GoCWGL assigns the client a training.
   const training = useHasTraining();
-  // Funnels opens once the team turns on the Funnel menu for this client.
-  const funnelMenu = useFunnelMenu();
   // Tasks & projects shows while the client has either tab (Projects can come before the first VA).
   const work = useWorkTabs();
   // VA tracker and Attendance open only once a VA request turned on the time tracker or the attendance tracker.
@@ -170,7 +165,6 @@ function PortalLayout() {
     HIDDEN_PORTAL_TABS.has(state.tab) ||
     (vaWork.known && !vaWork.has && VA_ONLY_TABS.has(state.tab)) ||
     (state.tab === "training" && training.known && !training.has) ||
-    (state.tab === "funnels" && funnelMenu.known && !funnelMenu.has) ||
     (state.tab === "projects" && work.known && !work.any) ||
     (state.tab === "journal" && tools.known && !tools.timeTracker) ||
     (state.tab === "attendance" && tools.known && !tools.attendance) ||
@@ -198,7 +192,6 @@ function PortalLayout() {
       overlays={
         <>
           <TodoDrawer />
-          <FunnelRequestDrawer />
           <EmbedCodeDialog />
         </>
       }

@@ -26,7 +26,7 @@ const STATUSES: Array<{ value: CrmRequestStatus; label: string; tone: Tone }> = 
 ];
 const statusOf = (s: string) => STATUSES.find((x) => x.value === s) ?? STATUSES[0];
 
-/** CRM Requests › CRM requests: what each client asked for in "Request a CRM", so you can prepare for the call. */
+/** Blueprint Requests › Blueprint requests: what each client asked for in "Request Blueprint", so you can prepare for the call. */
 export function CrmRequestsPanel({ canWrite }: { canWrite: boolean }) {
   const { update } = useAdmin();
   const query = useCrmRequests();
@@ -43,7 +43,7 @@ export function CrmRequestsPanel({ canWrite }: { canWrite: boolean }) {
     <LoadState
       query={query}
       isEmpty={!requests.length}
-      empty="No CRM requests yet. When a client uses “Request a CRM” in their portal, it shows up here."
+      empty="No Blueprint requests yet. When a client uses “Request Blueprint” in their portal, it shows up here."
     >
       <FormError error={updateRequest.error ?? start.error ?? remove.error ?? invoice.error ?? markPaid.error} />
       <div className="stack stack--10">

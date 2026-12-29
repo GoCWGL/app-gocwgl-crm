@@ -23,17 +23,10 @@ export type PortalState = {
   support: SupportDraft;
   /** To-do shown in the details drawer ("" = closed). */
   openTodoId: string;
-  funnelRequestOpen: boolean;
-  /** Funnel whose request is being edited in the request drawer ("" = new request). */
-  editFunnelId: string;
-  /** Funnel shown in the embed code dialog ("" = closed). */
-  embedFunnelId: string;
+  /** The embed codes dialog (System Blueprint page). */
+  embedsOpen: boolean;
   /** Build shown on Build progress ("" = the first one). */
   buildId: string;
-  /** Funnels page tab ("" = pick by what the client has). */
-  funnelView: "" | "builds" | "packages" | "progress";
-  /** Package to start a new funnel request with (from Get a funnel); "" = let them pick. */
-  funnelPackage: string;
   /** CRM page tab ("" = pick by what the client has). Build progress lives here as the "progress" tab. */
   crmView: "" | "builds" | "packages" | "progress" | "revisions" | "features";
   /** VAs page tab. */
@@ -57,13 +50,9 @@ function initialState(params: URLSearchParams | null): PortalState {
     toast: "",
     support: { view: "requests", type: "change", title: "", details: "" },
     openTodoId: "",
-    funnelRequestOpen: false,
-    editFunnelId: "",
-    embedFunnelId: "",
+    embedsOpen: false,
     buildId: "",
     crmView: "",
-    funnelView: "",
-    funnelPackage: "",
     teamView: "requests",
     // Old links to the separate Projects page open its tab on Tasks & projects.
     workView: tab === "vaprojects" ? "projects" : "",

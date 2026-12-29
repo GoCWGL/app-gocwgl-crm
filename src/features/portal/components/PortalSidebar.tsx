@@ -30,7 +30,6 @@ import { useMenuCounts } from "@/utils/hooks/useMenuCounts";
 import { useHasTraining, useHasVaWork, useShowPackages, useVaTools } from "../lib/vaAccess";
 import { useCrmLaunched } from "../sections/CrmAfterLaunch";
 import { useCrmTab, useHasCrm } from "../sections/CrmSection";
-import { useFunnelTab } from "../sections/FunnelsSection";
 import { useWorkTab, useWorkTabs } from "../sections/WorkSection";
 
 type PortalSidebarProps = {
@@ -46,7 +45,7 @@ const flyoutItems = (f: PortalFlyout) => f.groups.flatMap((g) => g.items);
 const NavIcon = ({ icon }: { icon: IconName }) => <Icon name={icon} size={17} strokeWidth={1.8} className="nav-item__icon" />;
 
 /**
- * Client portal menu, laid out like the admin's: System Blueprint, Funnel and VA each open their own sidebar beside the main
+ * Client portal menu, laid out like the admin's: System Blueprint and VA each open their own sidebar beside the main
  * menu, which shrinks to its icons while it's open.
  */
 export function PortalSidebar({ business, subtitle }: PortalSidebarProps) {
@@ -73,10 +72,8 @@ export function PortalSidebar({ business, subtitle }: PortalSidebarProps) {
   const betaTester = useOverview(30).data?.betaTester === true;
   // Training appears once GoCWGL assigns the client a training.
   const training = useHasTraining();
-  // Request Blueprint shows unless the team turned it off for this client. The whole Funnel menu (Request Funnel, builds and
-  // Build progress) is hidden until the team turns it on in the client's profile.
+  // Request Blueprint shows unless the team turned it off for this client.
   const showCrmPackages = useShowPackages("crm");
-  const showFunnelPackages = useShowPackages("funnels");
   // Request VA shows unless the team turned the VA packages off, or while they have requests to follow.
   const showVaPackages = useShowPackages("va");
   const vaRequests = useVaRequests().data ?? [];
@@ -98,7 +95,6 @@ export function PortalSidebar({ business, subtitle }: PortalSidebarProps) {
     // Tasks & projects sits under "Your team" but also shows before the first VA, so a client can follow a project request.
     (!(needsVa || i.needsVa) || vaWork.has || i.tab === "projects") &&
     (i.tab !== "training" || training.has) &&
-    (i.tab !== "funnels" || showFunnelPackages) &&
     (i.tab !== "agreement" || hasVa) &&
     ((i.view !== "revisions" && i.view !== "features") || crmLaunched) &&
     (i.view !== "packages" || i.tab !== "crm" || showCrmPackages) &&
@@ -138,12 +134,11 @@ export function PortalSidebar({ business, subtitle }: PortalSidebarProps) {
 
   // The tab showing on pages that have tabs, so the right entry is marked.
   const crmTab = crm.tab;
-  const funnelTab = useFunnelTab().tab;
-  const viewOf: Partial<Record<PortalTab, string>> = { crm: crmTab, funnels: funnelTab };
+  const viewOf: Partial<Record<PortalTab, string>> = { crm: crmTab };
   const isActive = (i: PortalMenuItem) => i.tab === tab && (!i.view || viewOf[tab] === i.view);
   const holds = (f: PortalFlyout, t: PortalTab) => flyoutItems(f).some((i) => i.tab === t);
 
-  // Clicking System Blueprint, Funnel or VA opens that menu's own sidebar next to the main one, and the main menu shrinks to
+  // Clicking System Blueprint or VA opens that menu's own sidebar next to the main one, and the main menu shrinks to
   // its icons. It stays while you move between its pages; hiding it (or going to a page outside it) brings the
   // full main menu back. "Expand" shows the full main menu beside it.
   const [panel, setPanel] = useState<{ tab: PortalTab; key: string | null }>({ tab, key: null });
@@ -167,7 +162,6 @@ export function PortalSidebar({ business, subtitle }: PortalSidebarProps) {
 
   const open = (i: PortalMenuItem) => {
     if (i.tab === "crm") update({ tab: "crm", crmView: i.view ?? "builds" });
-    else if (i.tab === "funnels") update({ tab: "funnels", funnelView: i.view as "builds" | "packages" | "progress" });
     else update({ tab: i.tab });
   };
 

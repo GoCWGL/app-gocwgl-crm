@@ -34,14 +34,15 @@ type CrmTab = "builds" | "packages" | "progress" | "revisions" | "features";
 /** The client's system builds and open requests, and the System Blueprint page tab that's showing (also used by the menu). */
 export function useCrmTab() {
   const query = usePortalBuilds();
-  const builds = (query.data ?? []).filter((b) => b.kind === "crm");
+  // Every build, funnels included: what gets built depends on the Blueprint.
+  const builds = query.data ?? [];
   // Requests not turned into a build yet, plus any still being paid (a fully paid, started one shows as its build).
   const requests = (usePortalCrmRequests().data ?? []).filter(
     (r) => r.status !== "declined" && (!r.projectId || (!!r.invoice && r.paymentsPaid < r.paymentsTotal)),
   );
   const { state } = usePortal();
   const showPackages = useShowPackages("crm");
-  // Revisions and New features open once a CRM build is launched.
+  // Revisions and New features open once a build is launched.
   const launched = useCrmLaunched();
   // Open on their builds or requests when they have some, otherwise on the Blueprint offer (when the team shows them).
   const picked: CrmTab = state.crmView || (builds.length || requests.length || !showPackages ? "builds" : "packages");
@@ -84,7 +85,7 @@ export function CrmSection() {
         )}
       />
       {tab === "progress" ? (
-        <BuildSection kind="crm" />
+        <BuildSection />
       ) : tab === "revisions" ? (
         <CrmRevisions />
       ) : tab === "features" ? (
@@ -113,8 +114,11 @@ export function CrmSection() {
                   <h2 className="section-title">Systems we’re building</h2>
                   <span className="text-muted">Everything your GoCWGL team is building for you, with its progress</span>
                 </div>
+                <Button variant="outline" size="sm" onClick={() => update({ embedsOpen: true })}>
+                  <Icon name="code" size={14} /> Embed codes
+                </Button>
               </div>
-              <BuildCards builds={builds} icon="users" />
+              <BuildCards builds={builds} />
             </>
           )}
         </LoadState>

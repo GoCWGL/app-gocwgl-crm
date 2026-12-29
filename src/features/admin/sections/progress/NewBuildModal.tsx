@@ -6,7 +6,7 @@ import { useAllContacts } from "@/utils/hooks/useContacts";
 import { useProjects, useProjectTemplates, useStartProject } from "@/utils/hooks/useDelivery";
 import { contactName } from "../../lib/contacts";
 import { useAdmin } from "../../state/AdminContext";
-import { BUILD_TEMPLATES, ChecklistOptions, kindOfTab, type TemplateKey } from "./ChecklistPicker";
+import { BUILD_TEMPLATES, ChecklistOptions, type TemplateKey } from "./ChecklistPicker";
 
 export function NewBuildModal() {
   const { state, update } = useAdmin();
@@ -17,15 +17,12 @@ export function NewBuildModal() {
 /** Start a build by hand for any client (not only paid ones), picking the checklist and dates.
  * A client can have several builds at once (e.g. a second funnel, or a CRM). */
 function NewBuildForm({ initialContactId, onClose }: { initialContactId: string; onClose: () => void }) {
-  const { state, update } = useAdmin();
-  // CRM Requests starts Custom CRM builds; Funnel Requests starts funnels.
-  const kind = kindOfTab(state.tab);
-  const choices = BUILD_TEMPLATES[kind];
+  const { update } = useAdmin();
   const contacts = useAllContacts();
   const projects = useProjects();
   const start = useStartProject();
   const [contactId, setContactId] = useState(initialContactId);
-  const [template, setTemplate] = useState<TemplateKey>(choices[0]);
+  const [template, setTemplate] = useState<TemplateKey>(BUILD_TEMPLATES[0]);
   const [pkg, setPkg] = useState("");
   const [startDate, setStartDate] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -71,8 +68,8 @@ function NewBuildForm({ initialContactId, onClose }: { initialContactId: string;
       onClose={onClose}
       onSubmit={submit}
       titleId="nb-title"
-      kicker={kind === "crm" ? "CRM REQUESTS" : "FUNNEL REQUESTS"}
-      title={kind === "crm" ? "New CRM build" : "New funnel build"}
+      kicker="BLUEPRINT REQUESTS"
+      title="New build"
       width={640}
       media={
         <IconTile brand size="lg">
@@ -135,11 +132,11 @@ function NewBuildForm({ initialContactId, onClose }: { initialContactId: string;
       <FormError error={contacts.error} />
 
       <span className="kicker">02 · CHECKLIST</span>
-      <ChecklistOptions value={template} onChange={setTemplate} only={choices} />
+      <ChecklistOptions value={template} onChange={setTemplate} only={BUILD_TEMPLATES} />
 
       <span className="kicker">03 · DETAILS</span>
       <Field label="Build name" htmlFor="nb-package" hint="Leave blank to use the checklist's name. Name it so you can tell their builds apart (e.g. Webinar funnel).">
-        <Input id="nb-package" maxLength={120} placeholder={kind === "crm" ? "e.g. Custom CRM" : "e.g. Webinar funnel"} value={pkg} onChange={(e) => setPkg(e.target.value)} />
+        <Input id="nb-package" maxLength={120} placeholder="e.g. Custom CRM" value={pkg} onChange={(e) => setPkg(e.target.value)} />
       </Field>
       <div className="form-grid">
         <Field label="Start date" htmlFor="nb-start" hint="Defaults to today.">

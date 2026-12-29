@@ -30,7 +30,7 @@ const isOpen = (status: string) => status === "Sent" || status === "Overdue" || 
 type Confirm = "" | "send" | "paid";
 
 /**
- * The INVOICE line on a funnel or CRM request: whether it was sent and paid, with Send / Resend and Mark paid.
+ * The INVOICE line on a Blueprint request: whether it was sent and paid, with Send / Resend and Mark paid.
  * Both act on the client (an email, or moving the request along), so each takes a second click.
  */
 export function RequestInvoiceRow({

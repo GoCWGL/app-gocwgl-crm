@@ -11,8 +11,7 @@ import { useAdmin, type AdminState } from "../state/AdminContext";
 
 /** Where each kind of request is handled, and its icon. */
 const KINDS: Record<string, { label: string; icon: IconName; open: Partial<AdminState> }> = {
-  "funnel.requested": { label: "Funnel request", icon: "funnel", open: { tab: "funnels", progressView: "requests" } },
-  "crm.requested": { label: "CRM request", icon: "users", open: { tab: "progress", progressView: "requests" } },
+  "crm.requested": { label: "Blueprint request", icon: "users", open: { tab: "progress", progressView: "requests" } },
   "ticket.created": { label: "Support request", icon: "message", open: { tab: "bugs" } },
   "booking.created": { label: "Call booked", icon: "calendar", open: { tab: "calendar" } },
   "va.referral_claimed": { label: "Bonus claimed", icon: "gift", open: { tab: "bonuses", referralKind: "vas" } },
@@ -27,7 +26,7 @@ const openFor = (item: ActivityOut, k: (typeof KINDS)[string]): Partial<AdminSta
 const kindOf = (kind: string) => KINDS[kind] ?? { label: "Request", icon: "bell" as IconName, open: {} };
 
 /**
- * Admin header bell: every client request (funnel, CRM, support, calls booked), referral bonuses claimed, and notes where a teammate mentioned you,
+ * Admin header bell: every client request (Blueprint, support, calls booked), referral bonuses claimed, and notes where a teammate mentioned you,
  * with the ones since you last looked marked new.
  */
 export function NotificationBell() {
@@ -105,7 +104,7 @@ export function NotificationBell() {
           {inbox.isPending ? (
             <Loading inline text="Loading…" />
           ) : items.length === 0 ? (
-            <p className="text-muted bell__empty">No requests yet. Funnel, CRM and support requests, booked calls and notes that mention you show up here.</p>
+            <p className="text-muted bell__empty">No requests yet. Blueprint and support requests, booked calls and notes that mention you show up here.</p>
           ) : (
             <ul className="bell__list">
               {items.map((item) => {
@@ -137,11 +136,8 @@ export function NotificationBell() {
           )}
           <footer className="bell__foot">
             <span className="kicker kicker--sm kicker--muted">SEE ALL</span>
-            <Button variant="link" size="sm" onClick={() => go({ tab: "funnels", progressView: "requests" })}>
-              Funnel requests
-            </Button>
             <Button variant="link" size="sm" onClick={() => go({ tab: "progress", progressView: "requests" })}>
-              CRM requests
+              Blueprint requests
             </Button>
             <Button variant="link" size="sm" onClick={() => go({ tab: "bugs" })}>
               Support

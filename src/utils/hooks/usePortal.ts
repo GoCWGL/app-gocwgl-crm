@@ -1,12 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { markInvoicePaid, sendInvoice } from "@/utils/api/billing";
 import * as api from "@/utils/api/portal";
 import type {
-  AdminFunnelCreate,
-  AdminFunnelUpdate,
-  FunnelRequestIn,
   HealthCheckIn,
   HealthCheckPatch,
   IncidentIn,
@@ -20,18 +16,6 @@ import { useApiMutation } from "./mutation";
 
 // ------------------------------------------------------------------ Portal (signed-in client, or staff "view as")
 export const useOverview = (range: api.Range) => useQuery({ queryKey: qk.overview(range), queryFn: () => api.getOverview(range) });
-
-export const usePortalFunnels = () => useQuery({ queryKey: qk.portalFunnels, queryFn: api.listPortalFunnels });
-export const useFunnelCatalog = () => useQuery({ queryKey: qk.funnelCatalog, queryFn: api.getFunnelCatalog, staleTime: 5 * 60_000 });
-/** A request creates an invoice automatically, so billing refreshes too. */
-export const useRequestFunnel = () => useApiMutation(api.requestFunnel, { invalidate: [qk.portalFunnels, qk.portalBilling, ["portal", "overview"]] });
-export const useUpdateFunnelRequest = () =>
-  useApiMutation((v: { id: string; body: FunnelRequestIn }) => api.updateFunnelRequest(v.id, v.body), {
-    invalidate: [qk.portalFunnels, qk.portalBilling],
-  });
-/** Voids the request's invoice, so billing refreshes too. */
-export const useCancelFunnelRequest = () =>
-  useApiMutation(api.cancelFunnelRequest, { invalidate: [qk.portalFunnels, qk.portalBilling, ["portal", "overview"]] });
 
 const TODO_KEYS = [qk.portalTodos, ["portal", "overview"]];
 export const usePortalTodos = () => useQuery({ queryKey: qk.portalTodos, queryFn: api.listPortalTodos });
@@ -99,17 +83,3 @@ export const useDeleteIncident = () =>
     invalidate: (_, v) => healthKeys(v.contactId),
   });
 
-export const useAdminFunnels = (contactId?: string, enabled = true) =>
-  useQuery({ queryKey: [...qk.adminFunnels, contactId ?? "all"], queryFn: () => api.listAdminFunnels(contactId), enabled });
-export const useCreateAdminFunnel = () => useApiMutation((v: AdminFunnelCreate) => api.createAdminFunnel(v), { invalidate: [qk.adminFunnels] });
-/** A quote on a custom request sends the client an invoice. */
-export const useUpdateAdminFunnel = () =>
-  useApiMutation((v: { id: string; body: AdminFunnelUpdate }) => api.updateAdminFunnel(v.id, v.body), { invalidate: [qk.adminFunnels, qk.invoices] });
-export const useDeleteAdminFunnel = () => useApiMutation(api.deleteAdminFunnel, { invalidate: [qk.adminFunnels] });
-export const useStartFunnelBuild = () =>
-  useApiMutation(api.startFunnelBuild, { invalidate: [qk.adminFunnels, qk.projects, ["dashboard"]] });
-/** Emails (or re-emails) a funnel request's invoice, with its package's Wise link. */
-export const useSendFunnelInvoice = () => useApiMutation(sendInvoice, { invalidate: [qk.adminFunnels, qk.invoices, qk.portalBilling] });
-/** Wise payments arrive outside the app: marking the invoice paid moves the funnel into the build queue. */
-export const useMarkFunnelPaid = () =>
-  useApiMutation(markInvoicePaid, { invalidate: [qk.adminFunnels, qk.invoices, qk.portalBilling, ["dashboard"]] });

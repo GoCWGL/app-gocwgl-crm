@@ -4,13 +4,12 @@ import type { Tone } from "@/lib/tones";
 
 // =============================================================================
 // Client portal copy and options (pure UI constants). Everything the client or
-// the server creates (to-dos, funnels, invoices, reports…) comes from the API.
+// the server creates (to-dos, builds, invoices, reports…) comes from the API.
 // =============================================================================
 
 // ------------------------------------------------------------------ Types
 export type PortalTab =
   | "dashboard"
-  | "funnels"
   | "crm"
   | "attendance"
   | "assets"
@@ -34,11 +33,8 @@ export type PortalTab =
   | "forms";
 
 /** Old ?tab= links that point at a page with a new name. */
-export const PORTAL_TAB_ALIASES: Record<string, PortalTab> = { va: "team", invoices: "billing", overview: "dashboard", feedback: "ratings", live: "attendance", vaprojects: "projects", tasks: "projects" };
+export const PORTAL_TAB_ALIASES: Record<string, PortalTab> = { va: "team", invoices: "billing", overview: "dashboard", funnels: "crm", feedback: "ratings", live: "attendance", vaprojects: "projects", tasks: "projects" };
 
-export type FunnelStatus = "live" | "build" | "pay" | "queued" | "quote";
-export type FunnelTypeKey = "lead" | "booking" | "webinar" | "sales" | "membership" | "custom";
-export type FunnelPackageKey = "foundation" | "bundle" | "vip";
 /**
  * "growth" (Growth CRM) and "custom" (Premium CRM, which was called Custom CRM) are no longer
  * offered: requests made for them keep their names, prices and plans. "upgrade" takes a client paying for Growth to
@@ -46,23 +42,12 @@ export type FunnelPackageKey = "foundation" | "bundle" | "vip";
  */
 export type CrmPackageKey = "simple" | "growth" | "custom" | "upgrade" | "build";
 
-/** What the client fills in when requesting a funnel (the API's FunnelRequestIn, minus the name). */
-export type FunnelRequestDetails = {
-  typeKey: FunnelTypeKey;
-  offer: string;
-  audience: string;
-  notes: string;
-  /** Missing on requests from before packages. */
-  package?: FunnelPackageKey;
-};
-
 export type SocialKey = "facebook" | "instagram" | "tiktok" | "linkedin" | "youtube" | "x" | "google";
 export type CustomLink = { id: string; label: string; url: string; touched: boolean };
 
 // ------------------------------------------------------------- Navigation
 export const PORTAL_PAGES: Record<PortalTab, { title: string; subtitle: string }> = {
   dashboard: { title: "Dashboard", subtitle: "Your VA team right now, and everything that needs a look." },
-  funnels: { title: "Funnels", subtitle: "The funnels built for you, how they perform, and requests for new ones." },
   crm: { title: "System Blueprint", subtitle: "The plan for your business system, your builds, and the progress on everything GoCWGL is building for you." },
   attendance: { title: "Attendance", subtitle: "When your VAs clock in and out, and whether they're on time for the schedule you set." },
   assets: { title: "Assets", subtitle: "Logins, links and notes your VAs need. You choose which VA can see each one." },
@@ -105,10 +90,6 @@ export const PORTAL_PAGE_GUIDE: Record<PortalTab, { purpose: string; points: str
   dashboard: {
     purpose: "Your starting point. It sums up your VA team, your open tasks, your builds and anything waiting on you.",
     points: ["See who's working right now and your hours this week", "Jump to open tasks, unpaid invoices and build to-dos", "Click any card to open the page behind it"],
-  },
-  funnels: {
-    purpose: "Everything about the funnels GoCWGL builds for you: the ones you have, new ones to request, and how each build is going.",
-    points: ["Your funnel builds: live funnels and the ones being built", "Request Funnel: compare the packages and send a request", "Build progress: the timeline and the to-dos we need from you"],
   },
   crm: {
     purpose: "Your business system with GoCWGL, from the Blueprint to the changes you want after it launches.",
@@ -222,7 +203,7 @@ export const PORTAL_PAGE_GUIDE: Record<PortalTab, { purpose: string; points: str
   },
 };
 
-/** One page in the portal menu. `view` opens one tab of that page (System Blueprint, Funnels and VA tracker have tabs). */
+/** One page in the portal menu. `view` opens one tab of that page (System Blueprint has tabs). */
 export type PortalMenuItem = {
   key: string;
   tab: PortalTab;
@@ -231,7 +212,7 @@ export type PortalMenuItem = {
   view?: "builds" | "packages" | "progress" | CrmAfterLaunchView;
   /** Shown only once the client has an active VA: new clients don't see it yet. */
   needsVa?: boolean;
-  /** Stands out in the brand orange (Request Blueprint, Request Funnel). */
+  /** Stands out in the brand orange (Request Blueprint). */
   highlight?: boolean;
 };
 
@@ -260,8 +241,8 @@ const page = (tab: PortalTab, label: string, icon: IconName, extra?: Partial<Por
 /** System Blueprint pages that open once a build is launched: change what's built, or ask for something new. */
 export type CrmAfterLaunchView = "revisions" | "features";
 
-/** Build pages (System Blueprint, Funnels) share the same three tabs. */
-const buildPages = (tab: "crm" | "funnels", builds: string, request: string, icon: IconName): PortalMenuItem[] => [
+/** The System Blueprint page's tabs. */
+const buildPages = (tab: "crm", builds: string, request: string, icon: IconName): PortalMenuItem[] => [
   // First and highlighted: where the client asks for a new one (the packages to pick from).
   page(tab, request, "sparkle", { key: `${tab}-packages`, view: "packages", highlight: true }),
   page(tab, builds, icon, { key: `${tab}-builds`, view: "builds" }),
@@ -269,7 +250,7 @@ const buildPages = (tab: "crm" | "funnels", builds: string, request: string, ico
 ];
 
 /**
- * The client portal menu, the same way as the admin's: System Blueprint (key "crm"), Funnel and VA each open their own second sidebar with
+ * The client portal menu, the same way as the admin's: System Blueprint (key "crm") and VA each open their own second sidebar with
  * their pages, and the main menu shrinks to its icons beside it.
  */
 export const PORTAL_MENU: Array<{ title: string; items: PortalMenuEntry[] }> = [
@@ -305,13 +286,6 @@ export const PORTAL_MENU: Array<{ title: string; items: PortalMenuEntry[] }> = [
             ],
           },
         ],
-      },
-      {
-        key: "funnel-menu",
-        label: "Funnel",
-        icon: "funnel",
-        description: "Your funnels, packages and progress",
-        groups: [{ items: buildPages("funnels", "Your funnel builds", "Request Funnel", "funnel") }],
       },
       {
         key: "vas",
@@ -411,38 +385,6 @@ export const PRIORITIES: Array<{ value: "Low" | "Medium" | "High" | "Critical"; 
   { value: "High", label: "High" },
   { value: "Critical", label: "Critical — my system is down" },
 ];
-
-// --------------------------------------------------------- Funnel requests
-/** Descriptions for each funnel type. Names, steps and prices come from GET /portal/funnels/catalog. */
-export const FUNNEL_TYPE_COPY: Record<FunnelTypeKey, string> = {
-  lead: "Free guide or checklist in exchange for an email.",
-  booking: "Landing page that gets people to book a call.",
-  webinar: "Registration, reminders and replay pages.",
-  sales: "Sell a product or package with online payment.",
-  membership: "Recurring membership with onboarding.",
-  custom: "Something else. Describe it in the details below.",
-};
-
-/** What each package includes (gocwgl.com/#pricing); labels and prices come from the catalog. */
-export const FUNNEL_PACKAGE_COPY: Record<FunnelPackageKey, { tagline: string; tag?: string; includes: string[] }> = {
-  foundation: {
-    tagline: "The plumbing on its own.",
-    includes: ["Pipeline / CRM setup", "Custom-coded funnel, hosted by us", "Email automation tied to the funnel", "Calendar booking built in"],
-  },
-  bundle: {
-    tagline: "Everything connected, reporting included.",
-    includes: [
-      "Everything in Foundation Build",
-      "Campaign email, social post and Canva graphic prompt templates",
-      "AI-powered daily reporting emails",
-      "Loyalty rate on future funnels",
-    ],
-  },
-  vip: {
-    tagline: "For existing Full Bundle clients.",
-    includes: ["An additional custom-coded funnel", "Hosted on the same infrastructure", "Loyalty rate, accounts already in place"],
-  },
-};
 
 // ------------------------------------------------------------- CRM builds
 /** Where "Book a call" sends clients for a CRM build: the CRM discovery call calendar (gets ?package=simple|custom). Invoiced by the team with a Wise payment link. */

@@ -13,8 +13,6 @@ import { ADMIN_ONLY_TABS, CRM_TABS, DASHBOARD_TABS, HIDDEN_TABS, SETTINGS_GROUPS
 import { canUseMenu, isStaffAdmin, isSuperAdmin } from "@/utils/auth/session";
 import { useMenuCounts } from "@/utils/hooks/useMenuCounts";
 import { useCrmRequests } from "@/utils/hooks/useDelivery";
-import { useAdminFunnels } from "@/utils/hooks/usePortal";
-import { openFunnelRequests } from "../sections/progress/FunnelRequestsPanel";
 import { useMe } from "@/utils/hooks/useUsers";
 import { useAdmin } from "../state/AdminContext";
 
@@ -44,9 +42,8 @@ const MENU: Array<{ title: string; items: Entry[] }> = [
     items: [
       // Dashboard holds the Overview and Reports (tabs at the top of the page).
       { ...item("dashboard", "Dashboard", "grid"), tabs: DASHBOARD_TABS },
-      // CRM Requests holds Build progress and Client media (tabs at the top of the page).
-      { ...item("progress", "CRM Requests", "rocket", "crm"), tabs: CRM_TABS },
-      item("funnels", "Funnel Requests", "funnel"),
+      // Blueprint Requests holds Build progress and Client media (tabs at the top of the page).
+      { ...item("progress", "Blueprint Requests", "rocket", "crm"), tabs: CRM_TABS },
       item("jobs", "Job Postings", "briefcase"),
     ],
   },
@@ -200,10 +197,9 @@ export function AdminSidebar() {
 
   // Leads (new bookers since you last opened Leads), Support, Job Postings, Clients, VAs, Status, Feedback, Survey, Forms and Billing come from the server (see menus API).
   const server = useMenuCounts("admin", tab);
-  // New CRM requests (CRM Requests) and funnel requests with no build yet (Funnel Requests).
+  // New Blueprint requests, on the Blueprint Requests menu.
   const newCrm = (useCrmRequests().data ?? []).filter((r) => r.status === "new").length;
-  const newFunnels = openFunnelRequests(useAdminFunnels(undefined, can("funnels")).data ?? []).filter((f) => !f.projectId).length;
-  const counts: Partial<Record<string, number>> = { ...server, crm: newCrm, funnels: newFunnels };
+  const counts: Partial<Record<string, number>> = { ...server, crm: newCrm };
   const countOf = (e: Entry) => (isFlyout(e) ? flyoutItems(e).reduce((n, i) => n + (counts[i.key] ?? 0), 0) : counts[e.key] ?? 0);
 
   const isActive = (i: MenuItem) => pagesOf(i).includes(tab);
@@ -251,7 +247,7 @@ export function AdminSidebar() {
     else if (i.tab === "vas") update({ tab: "vas", vaFullId: "" });
     // Job Postings always opens on the board (not a request left open earlier).
     else if (i.tab === "jobs") update({ tab: "jobs", jobRequestId: "" });
-    // Grouped menus (Dashboard, CRM Requests) stay on the tab you're on, else open the first one you may use.
+    // Grouped menus (Dashboard, Blueprint Requests) stay on the tab you're on, else open the first one you may use.
     else if (i.tabs && i.tabs.includes(tab)) return;
     else goTo(i.tab);
   };

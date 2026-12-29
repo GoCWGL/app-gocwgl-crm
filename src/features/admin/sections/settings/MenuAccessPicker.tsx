@@ -21,7 +21,6 @@ const MENU_LOOK: Record<MenuKey, { icon: IconName; tone: Tone }> = {
   reporting: { icon: "chart", tone: "purple" },
   progress: { icon: "rocket", tone: "brand" },
   media: { icon: "folder", tone: "indigo" },
-  funnels: { icon: "funnel", tone: "pink" },
   jobs: { icon: "briefcase", tone: "slate" },
   contacts: { icon: "user", tone: "purple" },
   vas: { icon: "briefcase", tone: "teal" },

@@ -5,11 +5,10 @@ import { EmbedThread } from "@/components/embeds/EmbedThread";
 import { Badge, Button, Field, FormError, Icon, IconTile, Input, Modal, SegmentedControl, Textarea } from "@/components/ui";
 import { EMBED_KINDS, type EmbedKind } from "@/data/embeds";
 import { copyToClipboard } from "@/lib/utils";
-import type { EmbedOut, FunnelOut } from "@/utils/api/models";
+import type { EmbedOut } from "@/utils/api/models";
 import { errorMessage, fieldErrors } from "@/utils/errors";
 import { formatShort } from "@/utils/format/dates";
 import { useCommentOnEmbed, useCreateEmbed, useDeleteEmbed, useEmbeds, useUpdateEmbed } from "@/utils/hooks/useDelivery";
-import { usePortalFunnels } from "@/utils/hooks/usePortal";
 import { usePortal } from "../state/PortalContext";
 
 type Draft = { id: string; kind: EmbedKind; label: string; code: string };
@@ -55,15 +54,14 @@ function SandboxedPreview({ code }: { code: string }) {
 
 export function EmbedCodeDialog() {
   const { state, update } = usePortal();
-  const funnel = usePortalFunnels().data?.find((f) => f.id === state.embedFunnelId);
-  if (!funnel) return null;
-  return <EmbedCodePanel key={funnel.id} funnel={funnel} onClose={() => update({ embedFunnelId: "" })} />;
+  if (!state.embedsOpen) return null;
+  return <EmbedCodePanel onClose={() => update({ embedsOpen: false })} />;
 }
 
-function EmbedCodePanel({ funnel, onClose }: { funnel: FunnelOut; onClose: () => void }) {
+function EmbedCodePanel({ onClose }: { onClose: () => void }) {
   const { notify, readOnly } = usePortal();
   const all = useEmbeds();
-  const embeds = (all.data ?? []).filter((e) => e.funnelId === funnel.id);
+  const embeds = all.data ?? [];
   const create = useCreateEmbed();
   const update = useUpdateEmbed();
   const remove = useDeleteEmbed();
@@ -106,7 +104,7 @@ function EmbedCodePanel({ funnel, onClose }: { funnel: FunnelOut; onClose: () =>
       );
     } else {
       create.mutate(
-        { funnelId: funnel.id, kind: draft.kind, label, code },
+        { kind: draft.kind, label, code },
         {
           onSuccess: () => {
             setDraft(null);
@@ -135,9 +133,9 @@ function EmbedCodePanel({ funnel, onClose }: { funnel: FunnelOut; onClose: () =>
       onClose={onClose}
       onSubmit={save}
       titleId="embed-title"
-      kicker="EMBED CODES"
-      title={funnel.name}
-      subtitle="Paste the embed codes for your forms, surveys, calendars or other widgets from your CRM. Your GoCWGL team uses them to build and connect this funnel."
+      kicker="SYSTEM BLUEPRINT"
+      title="Embed codes"
+      subtitle="Paste the embed codes for your forms, surveys, calendars or other widgets from your CRM. Your GoCWGL team uses them to build and connect your system."
       media={
         <IconTile brand size="lg">
           <Icon name="code" size={20} />
@@ -146,7 +144,7 @@ function EmbedCodePanel({ funnel, onClose }: { funnel: FunnelOut; onClose: () =>
       footer={
         <>
           <span className="u-grow text-small">
-            {embeds.length} embed code{embeds.length === 1 ? "" : "s"} on this funnel
+            {embeds.length} embed code{embeds.length === 1 ? "" : "s"}
           </span>
           <Button variant="secondary" onClick={onClose}>
             Done
