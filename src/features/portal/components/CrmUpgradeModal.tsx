@@ -1,16 +1,13 @@
 "use client";
 
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Button, Field, FormError, Icon, IconTile, Input, Modal, Textarea, buttonClass } from "@/components/ui";
-import { BLUEPRINT_PAGE } from "@/data/blueprint";
 import { CRM_BOOKING_URL, CRM_PACKAGES, crmPlanOf, crmPlanSummary, crmPlansFor, type CrmPaymentPlanKey } from "@/data/portal";
 import { formatCents } from "@/utils/format/money";
 import type { CrmRequestIn } from "@/utils/api/models";
 import { useCreateCrmRequest } from "@/utils/hooks/useDelivery";
 import { PaymentNotes } from "./PayConfirmModal";
-
-/** What a client can request: a System Blueprint ("build"), or the upgrade to Premium when they pay for a Growth CRM. */
-type RequestPackage = "build" | "upgrade";
+import { AddName, RemovableChip, bookingTab, same } from "./RequestFormParts";
 
 /** Portals a system can have (who logs in): the name saved, and who it's for. */
 const PORTAL_OPTIONS = [
@@ -39,17 +36,16 @@ const MENU_SUGGESTIONS = [
 
 const MAX_MENUS = 40;
 const MAX_PORTALS = 10;
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** Fill in → check it over → saved (the booking page opens in a new tab, or a link to it if the browser blocked that). */
 type Step = "edit" | "review" | "saved";
 
 /**
- * "Request a Blueprint": what to call the system and what it's for. After the client confirms, it's saved for the team
- * (Build progress › CRM requests) and the discovery call opens in a new tab with the same details in the booking note,
- * so the client stays in their portal and sees the request there. The upgrade to Premium also asks how they'll pay.
+ * "Request the upgrade", for clients paying for a Growth CRM: how they'll pay, what to call the CRM and what it's for.
+ * After they confirm, it's saved for the team and the call opens in a new tab with the same details in the booking note.
+ * New systems start with BlueprintRequestModal instead.
  */
-export function CrmRequestModal({ package: pkg, onClose, onRequested }: { package: RequestPackage; onClose: () => void; onRequested: () => void }) {
+export function CrmUpgradeModal({ onClose, onRequested }: { onClose: () => void; onRequested: () => void }) {
   const create = useCreateCrmRequest();
   const [step, setStep] = useState<Step>("edit");
   const [planKey, setPlanKey] = useState<CrmPaymentPlanKey>("one_time");
@@ -58,22 +54,21 @@ export function CrmRequestModal({ package: pkg, onClose, onRequested }: { packag
   const [portals, setPortals] = useState<string[]>(["Admin"]);
   const [menus, setMenus] = useState<string[]>([]);
   const [tried, setTried] = useState(false);
-  const p = CRM_PACKAGES[pkg];
-  const build = pkg === "build";
-  const plan = crmPlanOf(planKey, pkg);
+  const p = CRM_PACKAGES.upgrade;
+  const plan = crmPlanOf(planKey, "upgrade");
   const price = plan.payments > 1 ? planPrice(plan) : formatCents(plan.totalCents);
 
   // Only the package and the client's own answers go in the link (never their name or email); they add those on the booking page.
   const booking = new URL(CRM_BOOKING_URL);
   const notes = [
     `Package: ${p.label}`,
-    build ? "" : `Payment: ${plan.payments > 1 ? `${plan.label}, ${price}` : `One-time payment, ${price}`}`,
-    `${build ? "System" : "CRM"} name: ${name.trim()}`,
+    `Payment: ${plan.payments > 1 ? `${plan.label}, ${price}` : `One-time payment, ${price}`}`,
+    `CRM name: ${name.trim()}`,
     `Goal: ${goal.trim()}`,
     portals.length ? `Portals: ${portals.join(", ")}` : "",
     menus.length ? `Menus: ${menus.join(", ")}` : "",
   ].filter(Boolean);
-  booking.search = new URLSearchParams({ package: pkg, notes: notes.join("\n") }).toString();
+  booking.search = new URLSearchParams({ package: "upgrade", notes: notes.join("\n") }).toString();
 
   const review = (e: FormEvent) => {
     e.preventDefault();
@@ -82,19 +77,13 @@ export function CrmRequestModal({ package: pkg, onClose, onRequested }: { packag
   };
 
   const confirm = () => {
-    // Open the tab during the click: browsers block tabs opened after the request comes back.
-    const tab = window.open("", "_blank");
+    const tab = bookingTab();
     create.mutate(
       // crmPlansFor only lists the plans offered now, so the older plan keys never get here.
-      { package: pkg, paymentPlan: build ? "one_time" : (plan.key as CrmRequestIn["paymentPlan"]), name: name.trim(), goal: goal.trim(), menus, portals },
+      { package: "upgrade", paymentPlan: plan.key as CrmRequestIn["paymentPlan"], name: name.trim(), goal: goal.trim(), menus, portals },
       {
-        onSuccess: () => {
-          if (!tab) return setStep("saved");
-          tab.opener = null;
-          tab.location.href = booking.toString();
-          onRequested();
-        },
-        onError: () => tab?.close(),
+        onSuccess: () => (tab.go(booking.toString()) ? onRequested() : setStep("saved")),
+        onError: tab.close,
       },
     );
   };
@@ -131,13 +120,11 @@ export function CrmRequestModal({ package: pkg, onClose, onRequested }: { packag
       onClose={step === "saved" ? onRequested : onClose}
       onSubmit={step === "edit" ? review : undefined}
       titleId="crm-req-title"
-      kicker={step === "edit" ? (build ? "BLUEPRINT & BUILD" : "UPGRADE") : step === "review" ? "CHECK YOUR REQUEST" : "REQUEST SENT"}
-      title={step === "saved" ? "Now book your call" : build ? "Request a Blueprint" : "Upgrade to Premium"}
+      kicker={step === "edit" ? "UPGRADE" : step === "review" ? "CHECK YOUR REQUEST" : "REQUEST SENT"}
+      title={step === "saved" ? "Now book your call" : "Upgrade to Premium"}
       subtitle={
         step === "edit"
-          ? build
-            ? `Tell us what you need, then book your free discovery call. If we’re a good fit, we start with your Blueprint for ${BLUEPRINT_PAGE.price}. The build is priced separately, and you approve the plan and price before we build.`
-            : "Tell us what you need, then book your free call. Nothing is billed until you approve the upgrade quote."
+          ? "Tell us what you need, then book your free call. Nothing is billed until you approve the upgrade quote."
           : step === "review"
             ? "Make sure this is right. Confirming sends it to your team and opens the booking page in a new tab."
             : "Your team has your request. Your browser blocked the new tab, so use the button below to pick a time."
@@ -152,28 +139,24 @@ export function CrmRequestModal({ package: pkg, onClose, onRequested }: { packag
     >
       {step === "edit" ? (
         <>
-          {!build && (
-            <>
-              <span className="kicker">01 · HOW YOU’LL PAY</span>
-              <div className="option-grid" role="radiogroup" aria-label="Payment option">
-                {crmPlansFor(pkg).map((o) => (
-                  <button key={o.key} type="button" role="radio" aria-checked={plan.key === o.key} className="option-card" onClick={() => setPlanKey(o.key)}>
-                    <span className="option-card__head">
-                      {o.payments > 1 ? `${formatCents(o.downCents)} down + ${formatCents(o.paymentCents)} / month` : formatCents(o.paymentCents)}
-                    </span>
-                    <span className="option-card__desc">
-                      {o.payments > 1
-                        ? `${o.label}: ${formatCents(o.downCents)} down, then ${o.months} monthly payments. ${formatCents(o.totalCents)} in total.`
-                        : "One payment for the upgrade."}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
+          <span className="kicker">01 · HOW YOU’LL PAY</span>
+          <div className="option-grid" role="radiogroup" aria-label="Payment option">
+            {crmPlansFor("upgrade").map((o) => (
+              <button key={o.key} type="button" role="radio" aria-checked={plan.key === o.key} className="option-card" onClick={() => setPlanKey(o.key)}>
+                <span className="option-card__head">
+                  {o.payments > 1 ? `${formatCents(o.downCents)} down + ${formatCents(o.paymentCents)} / month` : formatCents(o.paymentCents)}
+                </span>
+                <span className="option-card__desc">
+                  {o.payments > 1
+                    ? `${o.label}: ${formatCents(o.downCents)} down, then ${o.months} monthly payments. ${formatCents(o.totalCents)} in total.`
+                    : "One payment for the upgrade."}
+                </span>
+              </button>
+            ))}
+          </div>
 
-          <span className="kicker">{build ? "01" : "02"} · ABOUT IT</span>
-          <Field label={build ? "Name of your system" : "Name of the CRM"} htmlFor="crm-req-name" required hint="What you’d like to call it, e.g. “Acme Client Hub”.">
+          <span className="kicker">02 · ABOUT IT</span>
+          <Field label="Name of the CRM" htmlFor="crm-req-name" required hint="What you’d like to call it, e.g. “Acme Client Hub”.">
             <Input
               id="crm-req-name"
               maxLength={100}
@@ -195,12 +178,12 @@ export function CrmRequestModal({ package: pkg, onClose, onRequested }: { packag
             />
           </Field>
 
-          <span className="kicker">{build ? "02" : "03"} · MENUS AND PORTALS (OPTIONAL)</span>
+          <span className="kicker">03 · MENUS AND PORTALS (OPTIONAL)</span>
           <div className="crm-req-note">
             <Icon name="sparkle" size={15} />
             <span>
               <strong>Just a starting point.</strong> This helps your team picture your system before the call. Nothing here is final:
-              we’ll go through the menus and features together {build ? "in your Blueprint" : "before we quote your upgrade"}.
+              we’ll go through the menus and features together before we quote your upgrade.
             </span>
           </div>
 
@@ -280,9 +263,9 @@ export function CrmRequestModal({ package: pkg, onClose, onRequested }: { packag
             <dd className="text-strong">
               {p.label} <span className="text-small">({p.timeline})</span>
             </dd>
-            <dt className="kicker kicker--sm kicker--muted">{build ? "PRICE" : "PAYMENT"}</dt>
+            <dt className="kicker kicker--sm kicker--muted">PAYMENT</dt>
             <dd className="text-strong">
-              {build ? `Blueprint ${BLUEPRINT_PAGE.price}, paid before we start. Your build is a separate fixed price, quoted in your Blueprint.` : `${plan.payments > 1 ? plan.label : "One-time payment"} · ${price}`}
+              {plan.payments > 1 ? plan.label : "One-time payment"} · {price}
             </dd>
             <dt className="kicker kicker--sm kicker--muted">NAME</dt>
             <dd className="text-strong">{name.trim()}</dd>
@@ -293,9 +276,9 @@ export function CrmRequestModal({ package: pkg, onClose, onRequested }: { packag
             <dt className="kicker kicker--sm kicker--muted">MENUS</dt>
             <dd className="text-body u-ink">{menus.length ? menus.join(", ") : "Not set yet"}</dd>
           </dl>
-          <p className="text-small">Menus and portals are a starting point. We’ll finalise them with you {build ? "in your Blueprint" : "before we quote your upgrade"}.</p>
+          <p className="text-small">Menus and portals are a starting point. We’ll finalise them with you before we quote your upgrade.</p>
           {/* Payment comes later (an invoice after the call), but the same rules apply when they pay it. */}
-          <PaymentNotes later={build ? "blueprint" : "upgrade"} />
+          <PaymentNotes later="upgrade" />
         </>
       )}
       <FormError error={create.error} />
@@ -305,49 +288,3 @@ export function CrmRequestModal({ package: pkg, onClose, onRequested }: { packag
 
 /** "$6,000 down + $750/month for 12 months ($15,000 in total)" */
 const planPrice = (o: Parameters<typeof crmPlanSummary>[0]) => `${crmPlanSummary(o, formatCents)} (${formatCents(o.totalCents)} in total)`;
-
-/** A chip for something the client typed, with a button to remove it. */
-function RemovableChip({ label, onRemove }: { label: string; onRemove: () => void }) {
-  return (
-    <span className="chip chip--square chip--on crm-req-chip">
-      {label}
-      <button type="button" className="crm-req-chip__remove" aria-label={`Remove ${label}`} onClick={onRemove}>
-        <Icon name="close" size={12} strokeWidth={2.6} />
-      </button>
-    </span>
-  );
-}
-
-/** A text box with Add: Enter adds the name too (instead of submitting the whole form). */
-function AddName({ id, placeholder, full, onAdd }: { id: string; placeholder: string; full: boolean; onAdd: (name: string) => void }) {
-  const [value, setValue] = useState("");
-  const add = () => {
-    const n = value.trim().replace(/\s+/g, " ");
-    if (!n || full) return;
-    onAdd(n);
-    setValue("");
-  };
-  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== "Enter") return;
-    e.preventDefault();
-    add();
-  };
-  return (
-    <div className="cluster cluster--nowrap cluster--6">
-      <Input
-        id={id}
-        size="sm"
-        maxLength={60}
-        value={value}
-        disabled={full}
-        placeholder={full ? "That’s the most you can add here" : placeholder}
-        onChange={(e) => setValue(e.target.value)}
-        onKeyDown={onKeyDown}
-      />
-      <Button size="sm" variant="outline" disabled={!value.trim() || full} onClick={add}>
-        <Icon name="plus" size={13} strokeWidth={2.6} />
-        Add
-      </Button>
-    </div>
-  );
-}

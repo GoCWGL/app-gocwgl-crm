@@ -102,6 +102,11 @@
 .crm-request__goal {
   margin: 4px 0 0;
   white-space: pre-wrap;
+
+  // Another answer follows under it.
+  &--more {
+    margin-bottom: 12px;
+  }
 }
 
 .crm-request__invoice {

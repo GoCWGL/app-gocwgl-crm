@@ -24,7 +24,8 @@ import { usePortalTodos } from "@/utils/hooks/usePortal";
 import { BuildSection } from "./BuildSection";
 import { CrmCompletionCards, CrmFeatures, CrmRevisions, useCrmLaunched } from "./CrmAfterLaunch";
 import { BuildCards } from "../components/BuildCards";
-import { CrmRequestModal } from "../components/CrmRequestModal";
+import { BlueprintRequestModal } from "../components/BlueprintRequestModal";
+import { CrmUpgradeModal } from "../components/CrmUpgradeModal";
 import { PayConfirmModal } from "../components/PayConfirmModal";
 import { usePortal } from "../state/PortalContext";
 import { useShowPackages } from "../lib/vaAccess";
@@ -213,6 +214,7 @@ function BlueprintOffer({ onRequested }: { onRequested: () => void }) {
   // Growth and Premium aren't offered anymore, but clients paying for Growth were promised the upgrade for the difference.
   const canUpgrade = canUpgradeCrm(usePortalCrmRequests().data ?? []);
   const request = readOnly ? undefined : () => setRequesting("build");
+  const RequestModal = requesting === "upgrade" ? CrmUpgradeModal : BlueprintRequestModal;
 
   return (
     <div className="crm-offer">
@@ -234,8 +236,7 @@ function BlueprintOffer({ onRequested }: { onRequested: () => void }) {
         </section>
       )}
       {requesting && (
-        <CrmRequestModal
-          package={requesting}
+        <RequestModal
           onClose={() => setRequesting(null)}
           onRequested={() => {
             setRequesting(null);

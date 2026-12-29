@@ -24,7 +24,7 @@ const STATUSES: Array<{ value: CrmRequestStatus; label: string; tone: Tone }> = 
   { value: "started", label: "Build started", tone: "green" },
   { value: "declined", label: "Declined", tone: "neutral" },
 ];
-const statusOf = (s: string) => STATUSES.find((x) => x.value === s) ?? STATUSES[0];
+export const crmRequestStatus = (s: string) => STATUSES.find((x) => x.value === s) ?? STATUSES[0];
 
 /** Blueprint Requests › Blueprint requests: what each client asked for in "Request Blueprint", so you can prepare for the call. */
 export function CrmRequestsPanel({ canWrite }: { canWrite: boolean }) {
@@ -68,7 +68,7 @@ export function CrmRequestsPanel({ canWrite }: { canWrite: boolean }) {
       </div>
       {confirming && (
         <ConfirmDialog
-          title="Start this CRM build?"
+          title="Start this build?"
           confirmLabel="Yes, start build"
           pending={start.isPending}
           error={start.error}
@@ -81,7 +81,7 @@ export function CrmRequestsPanel({ canWrite }: { canWrite: boolean }) {
           onClose={() => setConfirming(null)}
         >
           <p>
-            This starts the build for <b>{confirming.name}</b> ({confirming.clientName}) with its CRM checklist. The client sees it in their portal’s Build progress.
+            This starts the build for <b>{confirming.name}</b> ({confirming.clientName}) with the Blueprint checklist. The client sees it in their portal’s Build progress.
           </p>
         </ConfirmDialog>
       )}
@@ -115,7 +115,7 @@ function RequestCard({
   const pkg = CRM_PACKAGES[r.package as CrmPackageKey];
   const plan = crmPlanOf(r.paymentPlan, r.package);
   const monthly = plan.payments > 1;
-  const status = statusOf(r.status);
+  const status = crmRequestStatus(r.status);
   const client = r.clientName || r.company || r.email;
 
   return (
@@ -140,37 +140,27 @@ function RequestCard({
       </div>
 
       <div className="inset">
-        <span className="kicker kicker--sm kicker--muted">GOAL</span>
+        {r.workflow && (
+          <>
+            <span className="kicker kicker--sm kicker--muted">HOW IT RUNS TODAY{r.teamSize && ` · ${r.teamSize.toUpperCase()}`}</span>
+            <p className="text-body u-ink crm-request__goal crm-request__goal--more">{r.workflow}</p>
+          </>
+        )}
+        <span className="kicker kicker--sm kicker--muted">{r.workflow ? "WHAT THEY WANT TO FIX" : "GOAL"}</span>
         <p className="text-body u-ink crm-request__goal">{r.goal}</p>
       </div>
 
-      {/* The client's starting picture (not final): who logs in, and the menus they imagine. */}
+      {r.tools?.length ? (
+        <div className="inset">
+          <TagList label="TOOLS THEY USE NOW" items={r.tools} />
+        </div>
+      ) : null}
+
+      {/* CRM and upgrade requests: the client's starting picture (not final), who logs in and the menus they imagine. */}
       {(r.portals?.length || r.menus?.length) ? (
         <div className="inset stack stack--8">
-          {r.portals?.length ? (
-            <div className="stack stack--4">
-              <span className="kicker kicker--sm kicker--muted">PORTALS · {r.portals.length}</span>
-              <div className="cluster cluster--6">
-                {r.portals.map((x) => (
-                  <span className="tag-chip" key={x}>
-                    {x}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ) : null}
-          {r.menus?.length ? (
-            <div className="stack stack--4">
-              <span className="kicker kicker--sm kicker--muted">MENUS · {r.menus.length}</span>
-              <div className="cluster cluster--6">
-                {r.menus.map((x) => (
-                  <span className="tag-chip" key={x}>
-                    {x}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ) : null}
+          <TagList label="PORTALS" items={r.portals} />
+          <TagList label="MENUS" items={r.menus} />
           <span className="text-tiny">A starting point from the client, to go through on the discovery call.</span>
         </div>
       ) : null}
@@ -210,8 +200,8 @@ function RequestCard({
               Open the build
             </Button>
           ) : (
-            <Button variant="primary" size="sm" disabled={busy} onClick={onStart} title={`Starts a ${pkg?.label ?? "CRM"} build named “${r.name}”`}>
-              Start {pkg?.label ?? "CRM"} build
+            <Button variant="primary" size="sm" disabled={busy} onClick={onStart} title={`Starts a build named “${r.name}”`}>
+              Start build
             </Button>
           )}
           <Select
@@ -241,5 +231,24 @@ function RequestCard({
         </div>
       )}
     </article>
+  );
+}
+
+/** "TOOLS · 3" over a row of tags; nothing when there are none. */
+function TagList({ label, items }: { label: string; items?: string[] }) {
+  if (!items?.length) return null;
+  return (
+    <div className="stack stack--4">
+      <span className="kicker kicker--sm kicker--muted">
+        {label} · {items.length}
+      </span>
+      <div className="cluster cluster--6">
+        {items.map((x) => (
+          <span className="tag-chip" key={x}>
+            {x}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }

@@ -89,6 +89,10 @@ export const SYSTEM_PARTS: Array<{ icon: IconName; title: string; items: string[
 export const LARGER_BUILDS =
   "Larger builds can add custom modules, multi-step automations, a full course platform, custom reports and large data moves. Your Blueprint also estimates third-party costs, such as email, SMS, payment or video hosting services.";
 
+/** "Request a Blueprint": team sizes, and common tools to tap. */
+export const BLUEPRINT_TEAM_SIZES = ["Just me", "2–5 people", "6–15 people", "16–50 people", "More than 50"];
+export const BLUEPRINT_TOOLS = ["Spreadsheets", "Gmail", "Google Calendar", "Facebook", "WhatsApp", "GoHighLevel", "HubSpot", "QuickBooks", "Stripe", "Zapier"];
+
 /** From the first call to launch. */
 export const BLUEPRINT_STEPS = [
   { title: "Free discovery call", desc: "You tell us how your business runs and what feels unclear. We check that we’re a good fit." },

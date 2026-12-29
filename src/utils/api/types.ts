@@ -6540,7 +6540,7 @@ export interface paths {
         put?: never;
         /**
          * Request Crm
-         * @description "Request a CRM": saved for the team before the client books their CRM discovery call. 403 `packages_hidden`
+         * @description "Request a Blueprint": saved for the team before the client books their discovery call. 403 `packages_hidden`
          *     when the team turned the CRM packages off for this client.
          */
         post: operations["request_crm_api_portal_crm_requests_post"];
@@ -8438,6 +8438,18 @@ export interface components {
             menus?: string[];
             /** Portals */
             portals?: string[];
+            /**
+             * Workflow
+             * @default
+             */
+            workflow?: string;
+            /**
+             * Teamsize
+             * @default
+             */
+            teamSize?: string;
+            /** Tools */
+            tools?: string[];
             status: components["schemas"]["CrmRequestStatus"];
             /** Projectid */
             projectId: string | null;
@@ -10203,6 +10215,18 @@ export interface components {
             menus?: string[];
             /** Portals */
             portals?: string[];
+            /**
+             * Workflow
+             * @default
+             */
+            workflow?: string;
+            /**
+             * Teamsize
+             * @default
+             */
+            teamSize?: string;
+            /** Tools */
+            tools?: string[];
             status: components["schemas"]["CrmRequestStatus"];
             /** Projectid */
             projectId: string | null;
@@ -11119,7 +11143,7 @@ export interface components {
         CrmProgress: "none" | "requested" | "invoiced" | "paid";
         /**
          * CrmRequestIn
-         * @description "Request a CRM" in the portal, sent before the client books their discovery call.
+         * @description "Request a Blueprint" (or the Premium upgrade) in the portal, sent before the client books their discovery call.
          */
         CrmRequestIn: {
             /**
@@ -11141,6 +11165,18 @@ export interface components {
             menus?: string[];
             /** Portals */
             portals?: string[];
+            /**
+             * Workflow
+             * @default
+             */
+            workflow?: string;
+            /**
+             * Teamsize
+             * @default
+             */
+            teamSize?: string;
+            /** Tools */
+            tools?: string[];
         };
         /** CrmRequestInvoiceOut */
         CrmRequestInvoiceOut: {
@@ -11187,6 +11223,18 @@ export interface components {
             menus?: string[];
             /** Portals */
             portals?: string[];
+            /**
+             * Workflow
+             * @default
+             */
+            workflow?: string;
+            /**
+             * Teamsize
+             * @default
+             */
+            teamSize?: string;
+            /** Tools */
+            tools?: string[];
             status: components["schemas"]["CrmRequestStatus"];
             /** Projectid */
             projectId: string | null;

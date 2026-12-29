@@ -27,7 +27,7 @@ const part = (iso: string, timeZone: string, opts: Intl.DateTimeFormatOptions) =
  */
 export function BookingDetailsForm({ slug, info, picked, onBack, onBooked, onTaken }: Props) {
   const book = useBookPublic(slug);
-  // "Request a CRM" in the client portal links here with what they asked for as the note (?notes=…).
+  // "Request a Blueprint" in the client portal links here with what they asked for as the note (?notes=…).
   const prefill = (useSearchParams().get("notes") ?? "").slice(0, 2000);
   const [form, setForm] = useState({ firstName: "", lastName: "", email: "", phone: "", company: "", notes: prefill, website: "" });
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));

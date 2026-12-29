@@ -3,15 +3,16 @@
 import { useState, type ReactNode } from "react";
 import { Avatar, Badge, Button, FolderGlyph, Icon, IconTile, LoadState, type IconName } from "@/components/ui";
 import { SOCIAL_LABELS, SOURCE_LABELS, type LeadSource } from "@/data/admin";
+import { pricedInBlueprint } from "@/data/portal";
 import { avatarTone, toneClass, type Tone } from "@/lib/tones";
 import { cn, copyToClipboard } from "@/lib/utils";
-import type { ClientApplicationAnswers, ContactOut } from "@/utils/api/models";
+import type { AdminCrmRequestOut, ClientApplicationAnswers, ContactOut } from "@/utils/api/models";
 import { canWriteCrm } from "@/utils/auth/session";
 import { formatShort } from "@/utils/format/dates";
 import { formatCents, formatPerInterval } from "@/utils/format/money";
 import { useSubscriptions } from "@/utils/hooks/useBilling";
 import { useContact } from "@/utils/hooks/useContacts";
-import { useClientLinks, useMediaFolders } from "@/utils/hooks/useDelivery";
+import { useClientLinks, useCrmRequests, useMediaFolders } from "@/utils/hooks/useDelivery";
 import { useCanUseMenu, useMe } from "@/utils/hooks/useUsers";
 import { ClientEmbedsCard } from "../../components/ClientEmbedsCard";
 import { ClientVaWorkCard } from "../../components/ClientVaWorkCard";
@@ -21,6 +22,7 @@ import { ContactNotesCard } from "../../components/ContactNotesCard";
 import { ContactOverviewCard } from "../../components/ContactOverviewCard";
 import { PortalLoginCard } from "../../components/PortalLoginCard";
 import { PortalMenuCard } from "../../components/PortalMenuCard";
+import { crmRequestStatus } from "../progress/CrmRequestsPanel";
 import { ClientResourcesCard } from "./ClientResourcesCard";
 import { ReferredByContactCard } from "../../components/ReferredByContactCard";
 import {
@@ -165,6 +167,7 @@ function Profile({ c }: { c: ContactOut }) {
           <section className="card vp-card vp-card--flush">
             <ContactOverviewCard contact={c} />
           </section>
+          <BlueprintRequests contactId={c.id} />
           {c.application && <ApplicationCard app={c.application} />}
           <ClientVasCard contactId={c.id} clientName={businessName(c)} />
           <section className="card vp-card vp-card--flush cw-card">
@@ -319,6 +322,73 @@ function ApplicationCard({ app }: { app: ClientApplicationAnswers }) {
       <div className="stack stack--4">
         <span className="vp-app__label">About their business</span>
         {app.message?.trim() ? <p className="va-pre">{app.message}</p> : <span className="vp-empty">They didn’t write anything.</span>}
+      </div>
+    </ProfileCard>
+  );
+}
+
+/**
+ * Each "Request a Blueprint" they sent from their portal, newest first, with every answer from the form. Nothing when
+ * they have none, or for teammates without the Blueprint Requests menu.
+ */
+function BlueprintRequests({ contactId }: { contactId: string }) {
+  const requests = (useCrmRequests().data ?? []).filter((r) => r.contactId === contactId && pricedInBlueprint(r.package));
+  return requests.map((r) => <BlueprintRequestCard key={r.id} request={r} />);
+}
+
+function BlueprintRequestCard({ request: r }: { request: AdminCrmRequestOut }) {
+  const none = <span className="vp-empty">Not answered</span>;
+  const status = crmRequestStatus(r.status);
+  return (
+    <ProfileCard icon="clipboard" title="Blueprint request" action={<span className="text-small">Requested {formatShort(r.createdAt)}</span>}>
+      <dl className="vp-details">
+        <div className="vp-details__row">
+          <dt>
+            <Icon name="gauge" size={14} />
+            Status
+          </dt>
+          <dd>
+            <Badge tone={status.tone} dot>
+              {status.label}
+            </Badge>
+          </dd>
+        </div>
+        <div className="vp-details__row">
+          <dt>
+            <Icon name="building" size={14} />
+            Business name
+          </dt>
+          <dd>{r.name}</dd>
+        </div>
+        <div className="vp-details__row">
+          <dt>
+            <Icon name="users" size={14} />
+            Team size
+          </dt>
+          <dd>{r.teamSize || none}</dd>
+        </div>
+      </dl>
+      <div className="stack stack--4">
+        <span className="vp-app__label">How their business runs today</span>
+        {r.workflow ? <p className="va-pre">{r.workflow}</p> : none}
+      </div>
+      <div className="stack stack--4">
+        <span className="vp-app__label">Tools they use now</span>
+        {r.tools?.length ? (
+          <div className="vp-skills">
+            {r.tools.map((t) => (
+              <span key={t} className="vp-skill">
+                {t}
+              </span>
+            ))}
+          </div>
+        ) : (
+          none
+        )}
+      </div>
+      <div className="stack stack--4">
+        <span className="vp-app__label">What they want to fix</span>
+        <p className="va-pre">{r.goal}</p>
       </div>
     </ProfileCard>
   );

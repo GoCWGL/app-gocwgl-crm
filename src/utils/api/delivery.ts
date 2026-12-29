@@ -50,14 +50,14 @@ export const setTeamComplete = (projectId: string, complete: boolean) => put<Pro
 export const postProjectUpdate = (projectId: string, text: string) =>
   post<ProjectOut>(`/admin/projects/${projectId}/updates`, { text });
 
-// ------------------------------------------------------------------ CRM requests (admin)
-/** "Request a CRM" from the portal, newest first, with the client's details. */
+// ------------------------------------------------------------------ Blueprint requests (admin)
+/** "Request a Blueprint" from the portal, newest first, with the client's details. */
 export const listCrmRequests = () => get<AdminCrmRequestOut[]>("/admin/crm-requests");
 export const updateCrmRequest = (id: string, status: CrmRequestStatus) => patch<CrmRequestOut>(`/admin/crm-requests/${id}`, { status });
 export const deleteCrmRequest = (id: string) => del(`/admin/crm-requests/${id}`);
 /** Emails the invoice for the CRM package they chose (with its Wise link); again = re-send the open one. */
 export const sendCrmRequestInvoice = (id: string) => post<AdminCrmRequestOut>(`/admin/crm-requests/${id}/invoice`);
-/** Starts the CRM build from the request: its package's checklist, named after the CRM they asked for. */
+/** Starts the build from the request, on the Blueprint checklist and named after the request. */
 export const startCrmRequestBuild = (id: string) => post<ProjectOut>(`/admin/crm-requests/${id}/build`);
 
 // ------------------------------------------------------------------ Client media (admin)
