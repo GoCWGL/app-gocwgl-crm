@@ -794,23 +794,36 @@ $brand-grid: 32px;
   color: $muted;
 }
 
+// "Join our VA team" at the very bottom: a quiet link, so it doesn't compete with Become a client.
+.auth-careers {
+  margin: 0;
+  font-size: 12px;
+  color: $muted;
+  text-align: center;
+
+  button {
+    @include button-reset;
+    padding: 6px 2px;
+    color: $cyan-700;
+    font-size: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+}
+
 // Cloudflare Turnstile "I'm human" box. Space is held while it loads so the button doesn't jump.
 .auth-bot-check {
   min-height: 65px;
 }
 
-// "New to GoCWGL?" under the sign-in form: Become a client / Apply as a VA.
+// "New to GoCWGL?" under the sign-in form: Become a client.
 .auth-apply {
   display: flex;
   flex-direction: column;
   gap: 12px;
   margin-top: 4px;
-
-  &__options {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-    gap: 10px;
-  }
 
   &__option {
     display: flex;
@@ -995,7 +1008,7 @@ $brand-grid: 32px;
     }
   }
 
-  // "Become a client" / "Apply as a VA": a bit more lift, and the arrow nudges.
+  // "Become a client": a bit more lift, and the arrow nudges.
   .auth-apply__option {
     > :last-child {
       transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -1033,7 +1046,7 @@ $brand-grid: 32px;
   }
 }
 
-// ------------------------------------- "Become a client" / "Apply as a VA" pop-ups
+// ------------------------------------- "Become a client" / "Join our VA team" pop-ups
 // They open, close and style fields like every other pop-up (components/_modal).
 // Their form is one block, so its rows rise in turn here instead.
 .apply-modal {
@@ -1054,258 +1067,299 @@ $brand-grid: 32px;
   }
 }
 
-// "Become a client": the "What do you need help with?" cards at the top of the form.
-.apply-need {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-bottom: 16px;
-  border-bottom: 1px dashed $line;
-
-  &__head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+// "Become a client": a wide pop-up, the Blueprint on the left and the form on the right.
+// Quieter than the other pop-ups: plain header, and fields that hold still when focused.
+.apply-modal--client {
+  .modal__panel {
+    border-color: transparent;
+    box-shadow: 0 24px 64px rgba(11, 20, 36, 0.32);
   }
 
-  &__step {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: $radius-sm;
-    background: $ink;
-    color: $white;
-    font-family: $font-mono;
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  &__label {
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    color: $ink;
-  }
-
-  &__choices {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  &__cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-    gap: 12px;
-    width: 100%;
-  }
-
-  // Each card carries its own accent: cyan for a VA, orange for a CRM.
-  &__card {
-    --accent: #{$orange};
-    --accent-2: #{$orange-light};
-    --accent-glow: rgba(255, 153, 0, 0.28);
-
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    padding: 16px;
-    border: 1.5px solid transparent;
-    border-radius: $radius-2xl;
-    background:
-      linear-gradient($white, $white) padding-box,
-      linear-gradient(135deg, $line, $line-faint) border-box;
-    box-shadow: $shadow-soft;
-    color: $ink;
-    text-align: left;
-    cursor: pointer;
-    transition:
-      transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1),
-      box-shadow 0.2s ease,
-      background 0.2s ease;
-
-    &--cyan {
-      --accent: #{$cyan-600};
-      --accent-2: #{$cyan-glow};
-      --accent-glow: rgba(34, 211, 238, 0.3);
-    }
-
-    &:hover,
-    &:focus-visible {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 28px rgba(8, 145, 178, 0.14);
-    }
-
-    &[aria-checked="true"] {
-      background:
-        linear-gradient(160deg, color-mix(in srgb, var(--accent) 9%, $white), $white 70%) padding-box,
-        linear-gradient(135deg, var(--accent), var(--accent-2)) border-box;
-      box-shadow:
-        0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent),
-        0 14px 30px var(--accent-glow);
-    }
-  }
-
-  &__icon {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    margin-bottom: 8px;
-    border-radius: $radius-lg;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    box-shadow: 0 6px 14px var(--accent-glow);
-    color: $white;
-    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
-
-    [aria-checked="true"] > & {
-      transform: scale(1.06) rotate(-4deg);
-    }
-  }
-
-  &__title {
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-  }
-
-  &__text {
-    font-size: 12.5px;
-    line-height: 1.45;
-    color: $muted;
-  }
-
-  // Empty ring until chosen, then a filled check in the card's accent.
-  &__tick {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border: 1.5px solid $line-strong;
-    border-radius: 50%;
-    color: transparent;
-    transition: all 0.2s ease;
-
-    [aria-checked="true"] > & {
-      border-color: transparent;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: $white;
-      transform: scale(1.1);
-    }
-  }
-
-  &__unsure {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border: 1px solid $line;
-    border-radius: $radius-pill;
+  .modal__header {
+    padding: 20px 28px;
     background: $white;
-    color: $muted;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s ease;
+  }
 
-    &:hover,
-    &:focus-visible {
-      border-color: $line-strong;
-      color: $ink;
-    }
+  .modal__title {
+    font-size: 21px;
+    letter-spacing: -0.02em;
+  }
 
-    &[aria-checked="true"] {
-      border-color: transparent;
-      background: $ink;
-      color: $white;
+  .modal__body {
+    display: grid;
+    gap: 0;
+    padding: 0;
+
+    @include up(md) {
+      grid-template-columns: 310px minmax(0, 1fr);
+      // The dark column runs to the bottom even when an open menu makes the form taller.
+      background: linear-gradient(90deg, $ink 310px, $white 310px);
+      max-height: min(70vh, 720px);
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    &__card,
-    &__icon,
-    &__tick {
-      transition: none;
-      transform: none !important;
+  .modal__footer {
+    padding: 14px 28px;
+    background: $white;
+  }
+
+  .field {
+    gap: 6px;
+  }
+
+  .field__label {
+    font-size: 13px;
+    color: $ink-soft;
+  }
+
+  .field:focus-within > *,
+  .input:focus,
+  .textarea:focus {
+    animation: none;
+  }
+
+  .field:focus-within .field__label {
+    color: $ink-soft;
+  }
+
+  .input:not(.input-group .input),
+  .textarea,
+  .input-group,
+  .apply-heard .dropdown__trigger {
+    min-height: 46px;
+    border-color: $slate-300;
+    border-radius: $radius-md;
+    box-shadow: none;
+  }
+
+  .input-group .input {
+    min-height: 44px;
+    padding-left: 0;
+  }
+
+  .input:not(.input-group .input):focus,
+  .textarea:focus,
+  .input-group:focus-within,
+  .apply-heard .dropdown__trigger:focus-visible,
+  .apply-heard .dropdown__trigger[aria-expanded="true"] {
+    border-color: $cyan-600;
+    border-radius: $radius-md;
+    box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.16);
+  }
+
+  @include down(sm) {
+    padding: 12px;
+
+    .modal__header,
+    .modal__footer {
+      padding-inline: 20px;
     }
   }
 }
 
-// "Become a client": what happens after they send it (book a call), at the bottom of the form, with a box to tick.
-.apply-next {
-  margin-top: 4px;
-  border: 1px solid $line;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #f8fafc 0%, $white 100%);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.25);
-  color: $ink;
-  font-size: 13px;
-  line-height: 1.55;
-  overflow: hidden;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+.apply-offer {
+  background: $ink;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 13.5px;
+  line-height: 1.5;
 
-  &__body {
+  p {
+    margin: 0;
+  }
+
+  // Stays put while the form scrolls.
+  &__inner {
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
     gap: 12px;
-    padding: 14px 16px;
+    padding: 18px 20px;
 
-    p {
-      margin: 0;
-      color: $muted;
+    @include up(md) {
+      position: sticky;
+      top: 0;
+      gap: 14px;
+      padding: 24px 28px;
     }
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+
+    @include up(md) {
+      flex-direction: column;
+      gap: 6px;
+    }
+  }
+
+  &__title {
+    color: $white;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  &__price {
+    color: $white;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+
+    @include up(md) {
+      font-size: 40px;
+    }
+  }
+
+  // Phones only: the details start folded so the form is close by.
+  &__toggle {
+    @include button-reset;
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    min-height: 32px;
+    color: $orange-light;
+    font-size: 14px;
+    font-weight: 700;
+
+    svg {
+      transition: transform 0.2s ease;
+    }
+
+    &[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    @include up(md) {
+      display: none;
+    }
+  }
+
+  &__more {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+
+    &--open {
+      display: flex;
+    }
+
+    @include up(md) {
+      display: flex;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    color: $white;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    svg {
+      flex: none;
+      margin-top: 4px;
+      color: $orange-light;
+    }
+  }
+
+  &__build {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
 
     strong {
-      display: block;
-      margin-bottom: 2px;
-      color: $ink;
-      font-size: 13.5px;
+      color: $white;
+    }
+
+    a {
+      align-self: flex-start;
+      margin-top: 6px;
+      color: $orange-light;
       font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+.apply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  padding: 24px 20px;
+
+  @include up(md) {
+    padding: 28px;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  &__title {
+    color: $ink;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .form-grid {
+    gap: 14px 16px;
+  }
+}
+
+// "Become a client": the box to tick, and what happens after they send it (book a call).
+.apply-next {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: $radius-lg;
+  background: $bg-soft;
+  color: $muted;
+  font-size: 13px;
+  line-height: 1.55;
+
+  .check {
+    align-items: flex-start;
+    gap: 10px;
+    color: $ink;
+    font-size: 14px;
+    line-height: 1.45;
+
+    input {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
     }
   }
 
-  &__icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    background: $ink;
-    color: $white;
-  }
-
-  &__check {
-    display: flex;
-    margin: 0;
-    padding: 11px 16px;
-    border-top: 1px solid $line;
-    background: $white;
-    color: $ink;
-    font-weight: 600;
-  }
-
+  p,
   .field__error {
-    display: block;
-    padding: 0 16px 12px;
-    background: $white;
-  }
-
-  &:has(input:checked) {
-    border-color: $line-strong;
+    margin: 0;
+    padding-left: 28px;
   }
 
   // Sent without ticking the box.
   &--missing {
     border-color: $red-600;
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
     animation: apply-next-nudge 0.35s ease;
   }
 }

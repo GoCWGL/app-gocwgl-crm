@@ -10229,6 +10229,8 @@ export interface components {
              * @default
              */
             crmPackage?: string;
+            /** Budgetcents */
+            budgetCents?: number | null;
             /**
              * Heardfrom
              * @default
@@ -10286,6 +10288,8 @@ export interface components {
              * @default
              */
             crmPackage?: string;
+            /** Budgetcents */
+            budgetCents?: number | null;
             /**
              * Heardfrom
              * @default

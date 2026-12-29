@@ -8,7 +8,7 @@ import { cn, copyToClipboard } from "@/lib/utils";
 import type { ClientApplicationAnswers, ContactOut } from "@/utils/api/models";
 import { canWriteCrm } from "@/utils/auth/session";
 import { formatShort } from "@/utils/format/dates";
-import { formatPerInterval } from "@/utils/format/money";
+import { formatCents, formatPerInterval } from "@/utils/format/money";
 import { useSubscriptions } from "@/utils/hooks/useBilling";
 import { useContact } from "@/utils/hooks/useContacts";
 import { useClientLinks, useMediaFolders } from "@/utils/hooks/useDelivery";
@@ -257,7 +257,7 @@ function ProfileCard({
   );
 }
 
-/** "What do you need help with?" as the sign-in page's cards name them. */
+/** What older applications picked under "What do you need help with?" (new ones are all for the Blueprint). */
 const INTEREST_LABELS: Record<string, string> = { "A CRM": "Custom CRM", "A virtual assistant": "Needs a VA" };
 
 /** Their "Become a client" answers from the sign-in page, every field, as sent (contact details above may have changed since). */
@@ -282,6 +282,7 @@ function ApplicationCard({ app }: { app: ClientApplicationAnswers }) {
     },
     { icon: "rocket", label: "Needs help with", value: text(app.interest ? (INTEREST_LABELS[app.interest] ?? app.interest) : "") },
     ...(app.interest === "A CRM" ? [{ icon: "pipeline" as const, label: "CRM they want", value: text(app.crmPackage) }] : []),
+    { icon: "dollar", label: "Budget for the build", value: app.budgetCents ? formatCents(app.budgetCents, "USD") : none },
     { icon: "radio", label: "How they heard about us", value: text(app.heardFrom) },
     ...(app.referrerName ? [{ icon: "gift" as const, label: "Referred by", value: app.referrerName }] : []),
     {

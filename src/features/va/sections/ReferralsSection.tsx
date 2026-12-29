@@ -36,7 +36,7 @@ export function ReferralsSection() {
         <span className="stack stack--4 u-grow">
           <strong className="va-ref-hero__title">Earn {formatCentsExact(d?.programBonusCents ?? 7000).replace(/\.00$/, "")} for every VA you refer</strong>
           <span className="text-small">
-            Ask them to choose <strong>Apply as a VA</strong> on the GoCWGL sign-in page, pick <strong>“A friend or referral”</strong> under “How
+            Ask them to choose <strong>Join our VA team</strong> at the bottom of the GoCWGL sign-in page, pick <strong>“A friend or referral”</strong> under “How
             did you hear about us?”, and type your name. Your bonus is earned once they’ve tracked {BONUS_HOURS}+ hours of client work a day on {BONUS_DAYS} days (any
             days, all their clients together).
           </span>

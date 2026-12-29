@@ -9,7 +9,7 @@ import type { SessionResponse, User } from "@/utils/api/models";
 import { getSession, isShareholder, isVa, useSession } from "@/utils/auth/session";
 import { acceptSession } from "@/utils/hooks/useAuth";
 import { AcceptInviteForm } from "./components/AcceptInviteForm";
-import { ApplyOptions } from "./components/ApplyOptions";
+import { BecomeClient, JoinVaTeam } from "./components/ApplyOptions";
 import { AuthBrandPanel } from "./components/AuthBrandPanel";
 import { AuthNotice } from "./components/AuthNotice";
 import { ForgotForm } from "./components/ForgotForm";
@@ -154,8 +154,7 @@ export function SignInPage() {
               onForgot={() => go("forgot")}
             />
           )}
-          {mode === "login" && <ApplyOptions />}
-
+          {mode === "login" && <BecomeClient />}
 
           {mode === "forgot" && (
             <ForgotForm
@@ -201,6 +200,7 @@ export function SignInPage() {
             <Icon name="lock" size={13} strokeWidth={2.2} />
             Encrypted connection · Need help? <a href="mailto:support@gocwgl.com">support@gocwgl.com</a>
           </p>
+          {mode === "login" && <JoinVaTeam />}
         </div>
       </main>
     </div>
