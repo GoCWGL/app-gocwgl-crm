@@ -84,6 +84,10 @@ function Profile({ c }: { c: ContactOut }) {
     },
     { icon: "calendar", tone: "purple", label: "Signed up", value: formatShort(c.createdAt) },
     { icon: "calendarCheck", tone: "sky", label: "Call", value: callText(c) },
+    // Active clients keep the budget from their application in view (it's also in the Client application card).
+    ...(statusKey === "active" && c.application?.budgetCents
+      ? [{ icon: "dollar" as const, tone: "amber" as const, label: "Budget for the build", value: formatCents(c.application.budgetCents, "USD") }]
+      : []),
   ];
 
   const details: Array<{ icon: IconName; label: string; value: string }> = [
