@@ -3,7 +3,6 @@ import type {
   AdminCrmRequestOut,
   BrandKitIn,
   BrandKitOut,
-  ChecklistAdd,
   ClientCrmRequestOut,
   CrmRequestIn,
   CrmRequestOut,
@@ -37,11 +36,8 @@ const upload = (file: File, category?: string) => {
 export const listProjects = () => get<ProjectSummary[]>("/admin/projects");
 export const getProject = (projectId: string) => get<ProjectOut>(`/admin/projects/${projectId}`);
 export const startProject = (body: ProjectStart) => post<ProjectOut>("/admin/projects", body);
-/** Checklists a build starts from: Foundation Build, Full Bundle and VIP Repeat funnels, Simple CRM, Custom CRM. */
+/** The checklist every build starts from (a list of one: the Blueprint). */
 export const listProjectTemplates = () => get<ProjectTemplateOut[]>("/admin/projects/templates");
-/** Adds a template's phases to an existing build (e.g. a CRM for a funnel client). */
-export const addProjectChecklist = (projectId: string, template: ChecklistAdd["template"]) =>
-  post<ProjectOut>(`/admin/projects/${projectId}/checklists`, { template });
 /** Cancels a build (e.g. a refund): phases, tasks and updates are deleted; the client's other builds and files stay. */
 export const deleteProject = (projectId: string) => del(`/admin/projects/${projectId}`);
 export const updateProject = (projectId: string, body: ProjectPatch) => patch<ProjectOut>(`/admin/projects/${projectId}`, body);

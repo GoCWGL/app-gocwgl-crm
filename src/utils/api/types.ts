@@ -3128,8 +3128,7 @@ export interface paths {
         put?: never;
         /**
          * Start Project
-         * @description Start a build for `contactId` from a checklist template (default the Foundation Build funnel).
-         *     A client can have several builds (e.g. two funnels and a CRM).
+         * @description Start a build for `contactId` from the Blueprint checklist. A client can have several builds.
          */
         post: operations["start_project_api_admin_projects_post"];
         delete?: never;
@@ -3147,7 +3146,7 @@ export interface paths {
         };
         /**
          * Project Templates
-         * @description The checklists a build can start from (Foundation Build, Full Bundle, VIP Repeat Funnel, Simple CRM, Custom CRM).
+         * @description The checklist every build starts from: Discovery call, Blueprint, then the build.
          */
         get: operations["project_templates_api_admin_projects_templates_get"];
         put?: never;
@@ -3178,26 +3177,6 @@ export interface paths {
         head?: never;
         /** Update Project */
         patch: operations["update_project_api_admin_projects__project_id__patch"];
-        trace?: never;
-    };
-    "/api/admin/projects/{project_id}/checklists": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add Checklist
-         * @description Add a template's phases to a build that already exists (e.g. a CRM for a funnel client).
-         */
-        post: operations["add_checklist_api_admin_projects__project_id__checklists_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/admin/projects/{project_id}/phases": {
@@ -9970,17 +9949,6 @@ export interface components {
              */
             createdAt: string;
         };
-        /**
-         * ChecklistAdd
-         * @description Adds a template's phases to an existing build (e.g. a funnel client who later buys a CRM).
-         */
-        ChecklistAdd: {
-            /**
-             * Template
-             * @enum {string}
-             */
-            template: "foundation" | "bundle" | "vip" | "crm_simple" | "crm_custom";
-        };
         /** ClientActivityOut */
         ClientActivityOut: {
             /**
@@ -14918,7 +14886,7 @@ export interface components {
         };
         /**
          * ProjectStart
-         * @description Starts a build for a client. A client can have several builds at once.
+         * @description Starts a build for a client, from the Blueprint checklist. A client can have several builds at once.
          */
         ProjectStart: {
             /**
@@ -14926,12 +14894,6 @@ export interface components {
              * Format: uuid
              */
             contactId: string;
-            /**
-             * Template
-             * @default foundation
-             * @enum {string}
-             */
-            template?: "foundation" | "bundle" | "vip" | "crm_simple" | "crm_custom";
             /** Package */
             package?: string | null;
             /** Startdate */
@@ -29331,52 +29293,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ProjectPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["ProjectOut"];
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    add_checklist_api_admin_projects__project_id__checklists_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                project_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChecklistAdd"];
             };
         };
         responses: {

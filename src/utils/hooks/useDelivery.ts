@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { markInvoicePaid } from "@/utils/api/billing";
 import * as api from "@/utils/api/delivery";
-import type { BrandKitIn, CrmRequestIn, CrmRequestStatus, ProjectSummary, EmbedIn, EmbedPatch, FileCategory, FilePatch, LinksIn, PhaseIn, ProjectPatch, ProjectStart, ChecklistAdd } from "@/utils/api/models";
+import type { BrandKitIn, CrmRequestIn, CrmRequestStatus, ProjectSummary, EmbedIn, EmbedPatch, FileCategory, FilePatch, LinksIn, PhaseIn, ProjectPatch, ProjectStart } from "@/utils/api/models";
 import { qk } from "./keys";
 import { useCanUseMenu } from "./useUsers";
 import { useApiMutation } from "./mutation";
@@ -16,10 +16,6 @@ export const useProject = (projectId: string) =>
 
 const projectKeys = (projectId: string) => [qk.project(projectId), qk.projects, ["dashboard"]];
 export const useProjectTemplates = () => useQuery({ queryKey: qk.projectTemplates, queryFn: api.listProjectTemplates, staleTime: Infinity });
-export const useAddProjectChecklist = () =>
-  useApiMutation((v: { projectId: string; template: ChecklistAdd["template"] }) => api.addProjectChecklist(v.projectId, v.template), {
-    invalidate: (_, v) => projectKeys(v.projectId),
-  });
 export const useStartProject = () => useApiMutation((body: ProjectStart) => api.startProject(body), { invalidate: [qk.projects, ["dashboard"]] });
 /** Drops the build from the cached list right away, so the page doesn't refetch the deleted build (404). */
 export const useDeleteProject = () => {

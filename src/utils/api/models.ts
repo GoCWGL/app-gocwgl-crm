@@ -82,7 +82,6 @@ export type CashMovesOut = S["CashMovesOut"];
 export type CategoryShares = S["CategoryShares"];
 export type ChangePasswordRequest = S["ChangePasswordRequest"];
 export type ChatOut = S["ChatOut"];
-export type ChecklistAdd = S["ChecklistAdd"];
 export type ClientActivityOut = S["ClientActivityOut"];
 export type ClientApplicationAnswers = S["ClientApplicationAnswers"];
 export type ClientApplicationIn = S["ClientApplicationIn"];

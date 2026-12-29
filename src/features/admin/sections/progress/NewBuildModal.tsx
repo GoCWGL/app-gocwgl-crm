@@ -3,10 +3,10 @@
 import { useState, type FormEvent } from "react";
 import { Button, ConfirmDialog, Field, FormError, Icon, IconTile, Input, Modal, Select } from "@/components/ui";
 import { useAllContacts } from "@/utils/hooks/useContacts";
-import { useProjects, useProjectTemplates, useStartProject } from "@/utils/hooks/useDelivery";
+import { useProjects, useStartProject } from "@/utils/hooks/useDelivery";
 import { contactName } from "../../lib/contacts";
 import { useAdmin } from "../../state/AdminContext";
-import { BUILD_TEMPLATES, ChecklistOptions, type TemplateKey } from "./ChecklistPicker";
+import { ChecklistPreview, useChecklistName } from "./ChecklistPreview";
 
 export function NewBuildModal() {
   const { state, update } = useAdmin();
@@ -14,15 +14,14 @@ export function NewBuildModal() {
   return <NewBuildForm initialContactId={state.newBuildContactId} onClose={() => update({ newBuildOpen: false, newBuildContactId: "" })} />;
 }
 
-/** Start a build by hand for any client (not only paid ones), picking the checklist and dates.
- * A client can have several builds at once (e.g. a second funnel, or a CRM). */
+/** Start a build by hand for any client (not only paid ones), with its name and dates.
+ * A client can have several builds at once. */
 function NewBuildForm({ initialContactId, onClose }: { initialContactId: string; onClose: () => void }) {
   const { update } = useAdmin();
   const contacts = useAllContacts();
   const projects = useProjects();
   const start = useStartProject();
   const [contactId, setContactId] = useState(initialContactId);
-  const [template, setTemplate] = useState<TemplateKey>(BUILD_TEMPLATES[0]);
   const [pkg, setPkg] = useState("");
   const [startDate, setStartDate] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -43,8 +42,7 @@ function NewBuildForm({ initialContactId, onClose }: { initialContactId: string;
   const name = available.find((c) => c.value === contactId)?.name ?? "";
 
   const [confirming, setConfirming] = useState(false);
-  const templates = useProjectTemplates().data ?? [];
-  const templateName = templates.find((t) => t.key === template)?.name ?? "this build";
+  const checklistName = useChecklistName();
 
   // Ask first: starting a build sets up its whole checklist for the client.
   const submit = (e: FormEvent) => {
@@ -54,7 +52,7 @@ function NewBuildForm({ initialContactId, onClose }: { initialContactId: string;
   };
   const startBuild = () => {
     start.mutate(
-      { contactId, template, package: pkg.trim() || null, startDate: startDate || null, dueDate: dueDate || null },
+      { contactId, package: pkg.trim() || null, startDate: startDate || null, dueDate: dueDate || null },
       {
         onSuccess: (project) =>
           update({ newBuildOpen: false, newBuildContactId: "", projectId: project.id, toast: `${project.package} started for ${name}.` }),
@@ -132,11 +130,11 @@ function NewBuildForm({ initialContactId, onClose }: { initialContactId: string;
       <FormError error={contacts.error} />
 
       <span className="kicker">02 · CHECKLIST</span>
-      <ChecklistOptions value={template} onChange={setTemplate} only={BUILD_TEMPLATES} />
+      <ChecklistPreview />
 
       <span className="kicker">03 · DETAILS</span>
-      <Field label="Build name" htmlFor="nb-package" hint="Leave blank to use the checklist's name. Name it so you can tell their builds apart (e.g. Webinar funnel).">
-        <Input id="nb-package" maxLength={120} placeholder="e.g. Custom CRM" value={pkg} onChange={(e) => setPkg(e.target.value)} />
+      <Field label="Build name" htmlFor="nb-package" hint={`Leave blank to call it “${checklistName}”. Name it so you can tell their builds apart.`}>
+        <Input id="nb-package" maxLength={120} placeholder="e.g. Acme business system" value={pkg} onChange={(e) => setPkg(e.target.value)} />
       </Field>
       <div className="form-grid">
         <Field label="Start date" htmlFor="nb-start" hint="Defaults to today.">
@@ -163,7 +161,7 @@ function NewBuildForm({ initialContactId, onClose }: { initialContactId: string;
           onClose={() => setConfirming(false)}
         >
           <p>
-            This starts a <b>{pkg.trim() || templateName}</b> for <b>{name}</b> with the {templateName} checklist. {name} sees it in their portal’s Build progress.
+            This starts a <b>{pkg.trim() || checklistName}</b> for <b>{name}</b>. {name} sees it in their portal’s Build progress.
           </p>
         </ConfirmDialog>
       )}

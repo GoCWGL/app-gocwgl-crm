@@ -83,8 +83,10 @@
   border-color: rgba(8, 145, 178, 0.4);
 }
 
-// What a build checklist covers, phase by phase (start a build / add a CRM checklist).
+// What a build checklist covers, phase by phase (shown before a build is started).
 .checklist-preview {
+  align-self: stretch;
+  text-align: left;
   @include stack(10px);
   margin: 0;
   padding-left: 32px;
@@ -94,11 +96,6 @@
   li {
     @include stack(2px);
   }
-}
-
-.checklist-options {
-  align-self: stretch;
-  text-align: left;
 }
 
 // Build Progress › CRM requests: the client's goal keeps its line breaks.

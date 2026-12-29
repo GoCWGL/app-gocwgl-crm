@@ -34,7 +34,6 @@ import {
   useProject,
   useCrmRequests,
   useProjects,
-  useProjectTemplates,
   useSetProjectPhases,
   useStartProject,
   useToggleProjectTask,
@@ -43,7 +42,7 @@ import {
 import { useMe } from "@/utils/hooks/useUsers";
 import { contactName } from "../../lib/contacts";
 import { useAdmin } from "../../state/AdminContext";
-import { AddChecklist, BUILD_TEMPLATES, ChecklistOptions, type TemplateKey } from "./ChecklistPicker";
+import { ChecklistPreview, useChecklistName } from "./ChecklistPreview";
 import { DeleteBuildModal } from "./DeleteBuildModal";
 import { CrmRequestsPanel } from "./CrmRequestsPanel";
 import { BuildCompletion } from "./BuildCompletion";
@@ -70,9 +69,8 @@ export function ProgressSection() {
   const paid = useAllContacts({ stage: "paid" });
   const start = useStartProject();
   const newRequests = (useCrmRequests().data ?? []).filter((r) => r.status === "new").length;
-  const [template, setTemplate] = useState<TemplateKey>(BUILD_TEMPLATES[0]);
   const [confirmStart, setConfirmStart] = useState(false);
-  const templateName = (useProjectTemplates().data ?? []).find((t) => t.key === template)?.name ?? "this build";
+  const checklistName = useChecklistName();
   const summaries = projects.data ?? [];
   const paidClients = paid.data ?? [];
   const emailOf = (id: string) => paidClients.find((c) => c.id === id)?.email ?? "";
@@ -182,9 +180,9 @@ export function ProgressSection() {
               <section className="split__main empty-state project-empty">
                 <h2 className="modal__title">No build started for {selected.name} yet</h2>
                 <p className="text-muted">
-                  Pick what you are building. Each checklist lists everything to check; you can rename phases and add tasks after.
+                  Every build starts from this checklist. You can add tasks after.
                 </p>
-                {canWrite && <ChecklistOptions value={template} onChange={setTemplate} only={BUILD_TEMPLATES} />}
+                {canWrite && <ChecklistPreview />}
                 <FormError error={start.error} />
                 {canWrite && (
                   <Button
@@ -225,14 +223,14 @@ export function ProgressSection() {
           error={start.error}
           onConfirm={() =>
             start.mutate(
-              { contactId: selected.clientId, template },
+              { contactId: selected.clientId },
               { onSuccess: (p) => (setConfirmStart(false), update({ projectId: p.id, toast: `${p.package} started for ${selected.name}.` })) },
             )
           }
           onClose={() => setConfirmStart(false)}
         >
           <p>
-            This starts a <b>{templateName}</b> for <b>{selected.name}</b>. They see it in their portal’s Build progress.
+            This starts a <b>{checklistName}</b> for <b>{selected.name}</b>. They see it in their portal’s Build progress.
           </p>
         </ConfirmDialog>
       )}
@@ -544,7 +542,6 @@ function ProjectDetails({
             );
           })}
         </Timeline>
-        {isAdmin && <AddChecklist projectId={project.id} />}
       </div>
 
       <div className="card">
