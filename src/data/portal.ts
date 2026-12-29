@@ -525,4 +525,4 @@ export const CRM_FEATURE_FROM_CENTS = 10_000;
 export const VA_ONLY_TABS = new Set<PortalTab>(PORTAL_MENU_PAGES.filter((p) => p.needsVa && p.item.tab !== "projects").map((p) => p.item.tab));
 
 /** Pages switched off for now: not in the menu, and links to them open the dashboard. */
-export const HIDDEN_PORTAL_TABS = new Set<PortalTab>([]);
+export const HIDDEN_PORTAL_TABS = new Set<PortalTab>(["forms"]);

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Button, Field, FormError, Icon, IconButton, Input, Select, Textarea } from "@/components/ui";
+import { HIDDEN_PORTAL_TABS } from "@/data/portal";
 import { canWriteCrm } from "@/utils/auth/session";
 import { formatShort } from "@/utils/format/dates";
 import { useAddClientRecording, useClientRecordings, useClientSharedForms, useDeleteRecording, useShareForm, useUnshareForm } from "@/utils/hooks/useClientHub";
@@ -9,9 +10,12 @@ import { useForms } from "@/utils/hooks/useForms";
 import { useMe } from "@/utils/hooks/useUsers";
 import { useAdmin } from "../../state/AdminContext";
 
+/** Sharing a form only makes sense while clients have My Forms to open it from. */
+const FORMS_ON = !HIDDEN_PORTAL_TABS.has("forms");
+
 /**
  * Client profile › Portal resources: what shows in the client's portal under CRM › My Sessions › My Recordings and
- * Updates & Resources › My Forms. (Announcements go to every client from Clients › Announcements; documents are the
+ * Updates & Resources › My Forms (while that page is on). (Announcements go to every client from Clients › Announcements; documents are the
  * client's media folder.)
  */
 export function ClientResourcesCard({ contactId }: { contactId: string }) {
@@ -21,10 +25,10 @@ export function ClientResourcesCard({ contactId }: { contactId: string }) {
       <header className="cluster cluster--nowrap">
         <Icon name="video" size={16} />
         <span className="text-strong u-grow">Portal resources</span>
-        <span className="text-small">CRM › My Sessions and My Forms</span>
+        <span className="text-small">System Blueprint › My Sessions{FORMS_ON && " and My Forms"}</span>
       </header>
       <Recordings contactId={contactId} canWrite={canWrite} />
-      <SharedForms contactId={contactId} canWrite={canWrite} />
+      {FORMS_ON && <SharedForms contactId={contactId} canWrite={canWrite} />}
     </div>
   );
 }
