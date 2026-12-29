@@ -22,7 +22,7 @@ import { AffiliateSection } from "./sections/AffiliateSection";
 import { AttendanceSection } from "./sections/AttendanceSection";
 import { VaAssetsSection } from "./sections/VaAssetsSection";
 import { BuildSection } from "./sections/BuildSection";
-import { CrmSection, useHasCrm } from "./sections/CrmSection";
+import { CrmSection, useCrmKnown, useHasCrm } from "./sections/CrmSection";
 import { AnnouncementsSection, AppointmentsSection, DocumentsSection, FormsSection, RecordingsSection } from "./sections/CrmResources";
 import { DashboardSection } from "./sections/DashboardSection";
 import { InvoicesSection } from "./sections/InvoicesSection";
@@ -160,7 +160,7 @@ function PortalLayout() {
   const tools = useVaTools();
   // My Sessions and Updates & Resources come with the CRM service.
   const hasCrm = useHasCrm();
-  const crmKnown = useOverview(30).isSuccess;
+  const crmKnown = useCrmKnown();
   const locked =
     HIDDEN_PORTAL_TABS.has(state.tab) ||
     (vaWork.known && !vaWork.has && VA_ONLY_TABS.has(state.tab)) ||

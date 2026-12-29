@@ -27,3 +27,25 @@ export function useSectionChangeSweep(section: string) {
     announceSectionChange();
   }, [section]);
 }
+
+/**
+ * Keep what's open on a one-page app (admin, portals) in the address bar, so refreshing the browser stays on it.
+ * `params` maps each query parameter to its value; "" removes it. Parameters not listed (e.g. ?as=) are left alone.
+ * Read them back when the app's state is first created.
+ */
+export function useUrlParams(params: Record<string, string>) {
+  const wanted = JSON.stringify(params);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    for (const [key, value] of Object.entries(JSON.parse(wanted) as Record<string, string>)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+  }, [wanted]);
+}
+
+/** A query parameter's value when it's one of `options`, else `fallback` (old or mistyped links). */
+export function oneOf<T extends string>(value: string | null | undefined, options: readonly T[], fallback: T): T {
+  return options.includes(value as T) ? (value as T) : fallback;
+}

@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { VA_CLIENT_TABS, VA_PAGES, type VaTab } from "@/data/va";
+import { useUrlParams } from "@/utils/navigation";
 
 /**
  * UI-only state for the VA portal: the open page, and for a client's pages (Attendance, Tasks, Assets, Time
@@ -19,13 +20,14 @@ type VaStore = {
 const VaContext = createContext<VaStore | null>(null);
 
 export function VaProvider({ children }: { children: ReactNode }) {
-  // Deep links, e.g. /va?tab=time&client=<id>.
+  // A refresh, or a deep link, e.g. /va?tab=time&client=<id>.
   const params = useSearchParams();
   const param = params?.get("tab") ?? "";
   const [view, setView] = useState<{ tab: VaTab; client: string }>(() => {
     const tab = param in VA_PAGES ? (param as VaTab) : "dashboard";
     return { tab, client: VA_CLIENT_TABS.has(tab) ? (params?.get("client") ?? "") : "" };
   });
+  useUrlParams({ tab: view.tab === "dashboard" ? "" : view.tab, client: view.client });
   const goTo = useCallback(
     (tab: VaTab, client?: string) =>
       setView((v) => ({ tab, client: VA_CLIENT_TABS.has(tab) ? (client ?? v.client) : "" })),

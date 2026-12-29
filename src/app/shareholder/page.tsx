@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { ShareholderApp } from "@/features/shareholder/ShareholderApp";
 
 export const metadata: Metadata = {
@@ -6,5 +7,10 @@ export const metadata: Metadata = {
 };
 
 export default function ShareholderPage() {
-  return <ShareholderApp />;
+  // ShareholderApp reads ?tab=, so it renders inside a Suspense boundary.
+  return (
+    <Suspense>
+      <ShareholderApp />
+    </Suspense>
+  );
 }

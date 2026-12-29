@@ -20,7 +20,7 @@ import type { Tone } from "@/lib/tones";
 import type { ClientCrmRequestOut } from "@/utils/api/models";
 import { formatShort } from "@/utils/format/dates";
 import { usePortalBuilds, usePortalCrmRequests } from "@/utils/hooks/useDelivery";
-import { usePortalTodos } from "@/utils/hooks/usePortal";
+import { useOverview, usePortalTodos } from "@/utils/hooks/usePortal";
 import { BuildSection } from "./BuildSection";
 import { CrmCompletionCards, CrmFeatures, CrmRevisions, useCrmLaunched } from "./CrmAfterLaunch";
 import { BuildCards } from "../components/BuildCards";
@@ -60,6 +60,14 @@ export function useCrmTab() {
 export function useHasCrm(): boolean {
   const { builds, requests, showPackages } = useCrmTab();
   return showPackages || builds.length > 0 || requests.length > 0;
+}
+
+/** Whether useHasCrm's answer is final: false while the client's settings, builds or requests are still loading. */
+export function useCrmKnown(): boolean {
+  const overview = useOverview(30);
+  const builds = usePortalBuilds();
+  const requests = usePortalCrmRequests();
+  return overview.isSuccess && builds.isSuccess && requests.isSuccess;
 }
 
 /** System Blueprint page: the client's builds, the Blueprint offer to start one, and Build progress (every build's timeline). */

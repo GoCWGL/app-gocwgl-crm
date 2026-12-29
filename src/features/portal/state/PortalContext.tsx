@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { PORTAL_PAGES, PORTAL_TAB_ALIASES, type PortalTab, type RequestType } from "@/data/portal";
 import { isStaffAdmin, useSession } from "@/utils/auth/session";
+import { oneOf, useUrlParams } from "@/utils/navigation";
 
 /** Draft of the support request form; other pages can prefill it. */
 export type SupportDraft = {
@@ -41,22 +42,34 @@ function withBuildInCrm(s: PortalState): PortalState {
   return s;
 }
 
-/** Deep links, e.g. /portal?tab=billing from an invoice email. */
+/** What the address says is open: a refresh (see urlParams) or a deep link, e.g. /portal?tab=billing from an invoice email. */
 function initialState(params: URLSearchParams | null): PortalState {
-  const tab = params?.get("tab") ?? "";
+  const asked = params?.get("tab") ?? "";
+  // Old links may name a page that no longer exists (e.g. ?tab=overview).
+  const tab = asked in PORTAL_PAGES ? (asked as PortalTab) : (PORTAL_TAB_ALIASES[asked] ?? "dashboard");
+  const view = params?.get("view");
   return withBuildInCrm({
-    // Old links may name a page that no longer exists (e.g. ?tab=overview).
-    tab: tab in PORTAL_PAGES ? (tab as PortalTab) : (PORTAL_TAB_ALIASES[tab] ?? "dashboard"),
+    tab,
     toast: "",
-    support: { view: "requests", type: "change", title: "", details: "" },
+    support: { view: tab === "support" && view === "messages" ? "messages" : "requests", type: "change", title: "", details: "" },
     openTodoId: "",
     embedsOpen: false,
-    buildId: "",
-    crmView: "",
-    teamView: "requests",
+    buildId: tab === "crm" ? (params?.get("build") ?? "") : "",
+    crmView: tab === "crm" ? oneOf<PortalState["crmView"]>(view, ["builds", "packages", "progress", "revisions", "features"], "") : "",
+    teamView: tab === "team" && view === "matched" ? "matched" : "requests",
     // Old links to the separate Projects page open its tab on Tasks & projects.
-    workView: tab === "vaprojects" ? "projects" : "",
+    workView: asked === "vaprojects" ? "projects" : tab === "projects" ? oneOf<PortalState["workView"]>(view, ["tasks", "projects"], "") : "",
   });
+}
+
+/** The open page and its view as query parameters: initialState reads them back after a refresh. */
+function urlParams(s: PortalState): Record<string, string> {
+  const on = (tab: PortalTab, value: string) => (s.tab === tab ? value : "");
+  return {
+    tab: s.tab === "dashboard" ? "" : s.tab,
+    view: on("crm", s.crmView) || on("team", s.teamView) || on("projects", s.workView) || on("support", s.support.view),
+    build: on("crm", s.buildId),
+  };
 }
 
 type Patch = Partial<PortalState> | ((state: PortalState) => Partial<PortalState>);
@@ -83,6 +96,7 @@ const PortalContext = createContext<PortalStore | null>(null);
 export function PortalProvider({ children }: { children: ReactNode }) {
   const params = useSearchParams();
   const [state, setState] = useState<PortalState>(() => initialState(params));
+  useUrlParams(urlParams(state));
   const { user, viewAsClientId } = useSession();
   // Owners and admins act in a client's portal as the client would ("View as client"); other staff only look.
   const staffActing = !!user?.isStaff && !!viewAsClientId && isStaffAdmin(user);

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import logoWordmark from "@/assets/images/logo-wordmark.png";
 import { AppShell, NavItem, PageHeader, ProfileButton, Sidebar, SidebarGroup } from "@/components/layout";
@@ -24,6 +25,7 @@ import {
   useOpenMyReceipt,
 } from "@/utils/hooks/useShareholders";
 import { useMe } from "@/utils/hooks/useUsers";
+import { oneOf, useUrlParams } from "@/utils/navigation";
 import { ResultsCard } from "./ResultsCard";
 import { UpdateBody } from "./UpdateBody";
 
@@ -46,7 +48,10 @@ export function ShareholderApp() {
 }
 
 function ShareholderLayout() {
-  const [view, setView] = useState<View>("dashboard");
+  // The open page is in the address (?tab=), so a refresh stays on it.
+  const params = useSearchParams();
+  const [view, setView] = useState<View>(() => oneOf(params?.get("tab"), Object.keys(PAGES) as View[], "dashboard"));
+  useUrlParams({ tab: view === "dashboard" ? "" : view });
   const [toast, setToast] = useState("");
   const me = useMe().data;
   const signOut = useSignOutConfirm();

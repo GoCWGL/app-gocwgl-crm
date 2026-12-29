@@ -3,7 +3,8 @@
 import { useSearchParams } from "next/navigation";
 import type { BillingView } from "../sections/payments/BillingTables";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { HIDDEN_TABS, type AdminTab, type ContactView, type SettingsTab } from "@/data/admin";
+import { ADMIN_PAGES, CONTACT_VIEWS, HIDDEN_TABS, SETTINGS_TABS, type AdminTab, type ContactView, type SettingsTab } from "@/data/admin";
+import { oneOf, useUrlParams } from "@/utils/navigation";
 
 /** The email composer can be prefilled from other pages (contacts, progress). */
 export type ComposerDraft = {
@@ -65,13 +66,10 @@ export type AdminState = {
   projectId: string;
 };
 
-const TABS: AdminTab[] = [
-  "dashboard", "leads", "clients", "vas", "tags", "calendar", "bonuses", "billingOverview", "expenses", "payments", "products", "investorOverview", "shareholders", "capTable", "distributions", "investorUpdates", "dataRoom", "progress", "media",
-  "email", "forms", "surveys", "automation", "reporting", "bugs", "status", "training", "sops", "clientStatus", "clientTraining", "clientSops", "announcements", "support", "feedback", "clientFeedback", "jobs",
-  "settings",
-];
+const CONTACT_VIEW_KEYS = Object.keys(CONTACT_VIEWS) as ContactView[];
+const SETTINGS_TAB_KEYS = SETTINGS_TABS.map((t) => t.id);
 
-/** Deep links from sign-in: /admin?tab=settings&section=security&enroll=mfa */
+/** What the address says is open: a refresh (see urlParams) or a deep link, e.g. /admin?tab=settings&section=security&enroll=mfa */
 function initialState(params: URLSearchParams | null): AdminState {
   const asked = params?.get("tab") as AdminTab | null;
   // Tags and Calendar now live in Settings: an old ?tab=tags or ?tab=calendar link opens that Settings tab.
@@ -79,12 +77,16 @@ function initialState(params: URLSearchParams | null): AdminState {
   // Financials & Runway is now part of the shareholder Overview.
   // Funnel Requests is part of Blueprint Requests now.
   const old: Record<string, AdminTab> = { financials: "investorOverview", funnels: "progress" };
-  const tab: AdminTab | null = inSettings ? "settings" : (old[asked ?? ""] ?? asked);
-  const section = inSettings ? asked : (params?.get("section") as SettingsTab | null);
+  const wanted = inSettings ? "settings" : (old[asked ?? ""] ?? asked ?? "");
+  const tab: AdminTab = Object.hasOwn(ADMIN_PAGES, wanted) && !HIDDEN_TABS.has(wanted) ? (wanted as AdminTab) : "dashboard";
+  const section = inSettings ? asked : params?.get("section");
+  const view = params?.get("view");
+  /** The record open on page `on`, "" on any other page. */
+  const openOn = (on: AdminTab, key: string) => (tab === on ? (params?.get(key) ?? "") : "");
   return {
-    tab: tab && TABS.includes(tab) && !HIDDEN_TABS.has(tab) ? tab : "dashboard",
-    contactView: "all",
-    settingsTab: section ?? "profile",
+    tab,
+    contactView: tab === "clients" ? oneOf(view, CONTACT_VIEW_KEYS, "all") : "all",
+    settingsTab: oneOf(section, SETTINGS_TAB_KEYS, "profile"),
     mfaPrompt: params?.get("enroll") === "mfa",
     // Staff signed in without 2-step land on the dashboard with a reminder.
     toast: params?.get("enroll") === "mfa" ? "Turn on 2-step verification in Settings › Security to keep your account safe." : "",
@@ -94,17 +96,34 @@ function initialState(params: URLSearchParams | null): AdminState {
     newBuildOpen: false,
     newBuildContactId: "",
     editContactId: "",
-    clientFullId: "",
-    billingView: "subs",
+    clientFullId: openOn("clients", "client"),
+    billingView: tab === "payments" ? oneOf<BillingView>(view, ["subs", "inv", "vainv"], "subs") : "subs",
     viewAsId: "",
     vaId: "",
     // /admin?tab=vas&va=<id> opens that VA's full profile (linked from the VA portal's "Viewing as" bar).
-    vaFullId: tab === "vas" ? (params?.get("va") ?? "") : "",
-    jobRequestId: "",
-    mediaFolderId: "",
-    progressView: "builds",
+    vaFullId: openOn("vas", "va"),
+    jobRequestId: openOn("jobs", "request"),
+    mediaFolderId: openOn("media", "client"),
+    progressView: tab === "progress" && view === "requests" ? "requests" : "builds",
     referralKind: params?.get("referrals") === "vas" ? "vas" : "clients",
-    projectId: "",
+    projectId: openOn("progress", "build"),
+  };
+}
+
+/** The open page, its view and the record open on it, as query parameters: initialState reads them back after a refresh. */
+function urlParams(s: AdminState): Record<string, string> {
+  const on = (tab: AdminTab, value: string) => (s.tab === tab ? value : "");
+  return {
+    tab: s.tab === "dashboard" ? "" : s.tab,
+    section: on("settings", s.settingsTab),
+    view: on("clients", s.contactView) || on("payments", s.billingView) || on("progress", s.progressView),
+    client: on("clients", s.clientFullId) || on("media", s.mediaFolderId),
+    va: on("vas", s.vaFullId),
+    request: on("jobs", s.jobRequestId),
+    build: on("progress", s.projectId),
+    referrals: on("bonuses", s.referralKind),
+    // The 2-step prompt from sign-in shows once, not again on every refresh.
+    enroll: "",
   };
 }
 
@@ -131,6 +150,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   // useSearchParams (not window.location): during a client navigation the address bar updates after this renders.
   const params = useSearchParams();
   const [state, setState] = useState<AdminState>(() => initialState(params));
+  useUrlParams(urlParams(state));
 
   const update = useCallback((patch: Patch) => {
     setState((s) => {
