@@ -14,6 +14,8 @@ export const qk = {
   presence: ["presence"] as const,
   sessions: ["auth", "sessions"] as const,
   mfa: ["auth", "mfa"] as const,
+  blockedSignIns: ["auth", "blocked"] as const,
+  signInLog: ["auth", "sign-in-log"] as const,
 
   vas: ["vas"] as const,
   vaReferrals: ["va-referrals"] as const,

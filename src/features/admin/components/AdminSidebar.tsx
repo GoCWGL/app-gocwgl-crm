@@ -209,7 +209,7 @@ export function AdminSidebar() {
 
   // Tags belong to the Contacts menu and Calendar to its own: hidden for teammates without them.
   const canSettings = (t: SettingsTab) =>
-    (t !== "tags" || canUseMenu(me, "contacts")) && (t !== "calendar" || canUseMenu(me, "calendar"));
+    (t !== "tags" || canUseMenu(me, "contacts")) && (t !== "calendar" || canUseMenu(me, "calendar")) && (t !== "signins" || isStaffAdmin(me));
   const settingsGroups = SETTINGS_GROUPS.map((g) => ({
     title: g.title,
     items: g.tabs.filter(canSettings).map((id) => SETTINGS_TABS.find((t) => t.id === id)!),

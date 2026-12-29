@@ -19,8 +19,10 @@ const STATUS: Record<PortalLoginOut["status"], { label: string; tone: Tone }> = 
   none: { label: "NO LOGIN YET", tone: "slate" },
   taken: { label: "EMAIL IN USE", tone: "amber" },
 };
+const BLOCKED: { label: string; tone: Tone } = { label: "SIGN-IN BLOCKED", tone: "red" };
 
 function statusText(login: PortalLoginOut): string {
+  if (login.blocked) return "Blocked after 5 failed sign-ins. Send a reset link to let them back in (it works for 24 hours), or set a new password.";
   if (login.status === "active") {
     const last = login.lastLoginAt ? `Last signed in ${formatRelative(login.lastLoginAt)}` : "Hasn’t signed in yet";
     return `${last} · password set ${formatShort(login.passwordChangedAt, "—")}`;
@@ -48,7 +50,7 @@ export function PortalLoginCard({ contact: c }: { contact: ContactOut }) {
   const [copied, setCopied] = useState(false);
 
   const data = login.data;
-  const status = data ? STATUS[data.status] : null;
+  const status = data ? (data.blocked ? BLOCKED : STATUS[data.status]) : null;
   const hasLogin = data?.status === "active";
   // The email signs in as someone else: a reset link is still safe (only that inbox can use it), setting a password is not.
   const taken = data?.status === "taken";
@@ -142,7 +144,7 @@ export function PortalLoginCard({ contact: c }: { contact: ContactOut }) {
               }}
             >
               <Icon name="mail" size={13} />
-              {reset.isPending ? "Sending…" : "Send password reset link"}
+              {reset.isPending ? "Sending…" : data.blocked ? "Send reset link to unblock" : "Send password reset link"}
             </Button>
           ) : (
             <Button

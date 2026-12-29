@@ -14,12 +14,13 @@ import { DomainSettings } from "./DomainSettings";
 import { PortalLinks } from "./PortalLinks";
 import { BusinessSettings, NotificationSettings, ProfileSettings, type BusinessDraft, type ProfileDraft } from "./GeneralSettings";
 import { SecuritySettings } from "./SecuritySettings";
+import { SignInLog } from "./SignInLog";
 import { TeamSettings } from "./TeamSettings";
 
 /** Tabs with editable drafts get Save / Discard buttons at the bottom. */
 const DRAFT_TABS: SettingsTab[] = ["profile", "business", "notif"];
 /** Settings only owners and admins can change (the API refuses the rest). */
-const ADMIN_TABS: SettingsTab[] = ["business", "team", "domains", "notif"];
+const ADMIN_TABS: SettingsTab[] = ["business", "team", "signins", "domains", "notif"];
 
 const profileOf = (u: User): ProfileDraft => ({ fullName: u.fullName, title: u.title, phone: u.phone, timezone: u.timezone });
 
@@ -142,6 +143,7 @@ export function SettingsSection() {
         </LoadState>
       )}
       {tab === "team" && <TeamSettings onMessage={setMessage} />}
+      {tab === "signins" && canAdmin && <SignInLog onMessage={setMessage} />}
       {tab === "domains" && <DomainSettings />}
       {tab === "tags" && <TagsSection />}
       {tab === "calendar" && <CalendarSection />}

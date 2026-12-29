@@ -4,7 +4,7 @@ import type { IconName } from "@/components/ui";
 // Account settings, team and domains.
 // =============================================================================
 
-export type SettingsTab = "profile" | "tags" | "calendar" | "business" | "team" | "domains" | "notif" | "security" | "portals";
+export type SettingsTab = "profile" | "tags" | "calendar" | "business" | "team" | "domains" | "notif" | "security" | "signins" | "portals";
 
 export const SETTINGS_TABS: Array<{ id: SettingsTab; label: string; icon: IconName; kicker: string; heading: string; blurb: string }> = [
   { id: "profile", label: "Profile", icon: "user", kicker: "YOUR PROFILE", heading: "Profile", blurb: "How you appear to your team and clients." },
@@ -22,6 +22,7 @@ export const SETTINGS_TABS: Array<{ id: SettingsTab; label: string; icon: IconNa
   { id: "domains", label: "Domains", icon: "globe", kicker: "DOMAINS", heading: "Domains & subdomains", blurb: "Put your forms, booking pages and client pages on your own web address." },
   { id: "notif", label: "Notifications", icon: "bell", kicker: "NOTIFICATIONS", heading: "Notifications", blurb: "Choose what the CRM tells you about." },
   { id: "security", label: "Security", icon: "shield", kicker: "SECURITY", heading: "Security", blurb: "Keep your account safe." },
+  { id: "signins", label: "Sign-in log", icon: "lock", kicker: "SIGN-IN LOG", heading: "Sign-in log", blurb: "Who is blocked after too many failed sign-ins, and every sign-in attempt." },
   {
     id: "portals",
     label: "Portals",
@@ -35,7 +36,7 @@ export const SETTINGS_TABS: Array<{ id: SettingsTab; label: string; icon: IconNa
 /** The Settings menu (second sidebar), under its headings. */
 export const SETTINGS_GROUPS: Array<{ title: string; tabs: SettingsTab[] }> = [
   { title: "Account", tabs: ["profile", "security"] },
-  { title: "Workspace", tabs: ["business", "team", "domains", "notif"] },
+  { title: "Workspace", tabs: ["business", "team", "signins", "domains", "notif"] },
   { title: "Tools", tabs: ["tags", "calendar", "portals"] },
 ];
 
@@ -70,6 +71,7 @@ export const NOTIFICATION_OPTIONS = [
   { key: "bug", label: "New bug reported", desc: "When a client reports a bug from their CRM", defaultOn: true },
   { key: "crm_request", label: "Blueprint request", desc: "When a client requests a Blueprint from their portal", defaultOn: true },
   { key: "referral_claim", label: "Referral bonus claimed", desc: "When a VA or client claims a referral bonus (a fully paid CRM, or 30 days with 8+ hours of VA work)", defaultOn: true },
+  { key: "sign_in_blocked", label: "Sign-in blocked", desc: "When someone is blocked after 5 failed sign-in attempts", defaultOn: true },
   { key: "form", label: "Every form submission", desc: "Includes newsletter and other non-lead forms", defaultOn: false },
   { key: "digest", label: "Daily summary email", desc: "One email a day with yesterday’s numbers, at the time you choose below", defaultOn: true },
 ];

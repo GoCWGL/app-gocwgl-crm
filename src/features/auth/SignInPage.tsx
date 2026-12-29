@@ -25,6 +25,10 @@ const OAUTH_NOTICES: Record<string, Notice> = {
     text: "That account’s email isn’t confirmed with the provider. Sign in with your email and password instead.",
   },
   error: { kind: "warning", text: "We couldn’t sign you in with that provider. Please try again or use your password." },
+  blocked: {
+    kind: "warning",
+    text: "Too many failed sign-in attempts, so sign-in with this email is blocked. Email support@gocwgl.com and tell us what happened to get access again.",
+  },
   cancelled: { kind: "info", text: "Sign-in was cancelled." },
 };
 

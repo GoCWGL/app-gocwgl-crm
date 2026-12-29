@@ -4277,6 +4277,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/sign-ins/blocked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Blocked Accounts
+         * @description Accounts that can't sign in after too many failed tries. The tries themselves are in `/admin/audit-log?action=auth.`
+         */
+        get: operations["blocked_accounts_api_admin_sign_ins_blocked_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/sign-ins/blocked/{user_id}/password-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Let Back In
+         * @description Email a blocked account a reset link. It can sign in again once the new password is set.
+         */
+        post: operations["let_back_in_api_admin_sign_ins_blocked__user_id__password_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/jobs": {
         parameters: {
             query?: never;
@@ -9205,6 +9245,26 @@ export interface components {
             trigger?: components["schemas"]["Trigger"] | null;
             /** Steps */
             steps?: (components["schemas"]["ActionStep"] | components["schemas"]["ConditionStep"])[] | null;
+        };
+        /** BlockedAccountOut */
+        BlockedAccountOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Fullname */
+            fullName: string;
+            /** Email */
+            email: string;
+            /** Role */
+            role: string;
+            /** Contactid */
+            contactId: string | null;
+            /** Blockedat */
+            blockedAt: string | null;
+            /** Lockeduntil */
+            lockedUntil: string | null;
         };
         /** BoardPositionIn */
         BoardPositionIn: {
@@ -14631,6 +14691,11 @@ export interface components {
             passwordChangedAt?: string | null;
             /** Inviteexpiresat */
             inviteExpiresAt?: string | null;
+            /**
+             * Blocked
+             * @default false
+             */
+            blocked?: boolean;
         };
         /**
          * PortalReferralOut
@@ -33158,6 +33223,80 @@ export interface operations {
                     "application/json": {
                         /** Response Audit Log Api Admin Audit Log Get */
                         data: components["schemas"]["AuditOut"][];
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    blocked_accounts_api_admin_sign_ins_blocked_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Response Blocked Accounts Api Admin Sign Ins Blocked Get */
+                        data: components["schemas"]["BlockedAccountOut"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    let_back_in_api_admin_sign_ins_blocked__user_id__password_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AcceptedResponse"];
                     };
                 };
             };

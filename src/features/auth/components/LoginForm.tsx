@@ -12,6 +12,9 @@ import { emailError } from "../lib/validation";
 import { useBotCheck } from "./useBotCheck";
 import { PasswordInput } from "@/components/ui";
 
+/** The way back in after 5 failed tries: the team answers with a reset link. */
+const BLOCKED_MAIL = `mailto:support@gocwgl.com?subject=${encodeURIComponent("My sign-in is blocked")}`;
+
 type LoginFormProps = {
   email: string;
   onEmailChange: (email: string) => void;
@@ -41,6 +44,8 @@ export function LoginForm({ email, onEmailChange, onSignedIn, onMfaRequired, onE
     login.error && !apiFields.email && !apiFields.password && !hasCode(login.error, "email_not_verified")
       ? errorMessage(login.error)
       : "";
+
+  const blocked = hasCode(login.error, "account_blocked");
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -157,6 +162,12 @@ export function LoginForm({ email, onEmailChange, onSignedIn, onMfaRequired, onE
           name="website"
           onChange={(e) => (honeypot.current = e.target.value)}
         />
+
+        {blocked && (
+          <a className="btn btn--outline btn--block" href={BLOCKED_MAIL}>
+            Email the GoCWGL team
+          </a>
+        )}
 
         {bot.widget}
         {tried && !bot.ready && <span className="field__error">{bot.message}</span>}

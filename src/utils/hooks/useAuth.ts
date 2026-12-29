@@ -1,6 +1,7 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { letBackIn, listAuditLog, listBlockedSignIns } from "@/utils/api/admin-tools";
 import * as auth from "@/utils/api/auth";
 import type { SessionResponse } from "@/utils/api/models";
 import { setSession, signOut } from "@/utils/auth/session";
@@ -44,3 +45,17 @@ export const useStartTotp = () => useApiMutation(auth.startTotp);
 export const useConfirmTotp = () => useApiMutation(auth.confirmTotp, { invalidate: [qk.mfa, qk.me] });
 export const useDisableTotp = () => useApiMutation(auth.disableTotp, { invalidate: [qk.mfa, qk.me] });
 export const useRegenerateRecoveryCodes = () => useApiMutation(auth.regenerateRecoveryCodes, { invalidate: [qk.mfa] });
+
+// ------------------------------------------------------------------ Settings › Sign-in log (owners and admins)
+const LOG_PAGE = 50;
+
+export const useBlockedSignIns = () => useQuery({ queryKey: qk.blockedSignIns, queryFn: listBlockedSignIns });
+export const useLetBackIn = () => useApiMutation(letBackIn, { invalidate: [qk.blockedSignIns, qk.signInLog] });
+/** Sign-in events, newest first. `action` is a prefix of the audit log's action. */
+export const useSignInLog = (action: string) =>
+  useInfiniteQuery({
+    queryKey: [...qk.signInLog, action],
+    queryFn: ({ pageParam }) => listAuditLog({ action, before: pageParam, limit: LOG_PAGE }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => (last.length === LOG_PAGE ? last[last.length - 1].createdAt : undefined),
+  });

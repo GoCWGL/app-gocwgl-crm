@@ -51,6 +51,7 @@ export type AuditOut = S["AuditOut"];
 export type AutomationIn = S["AutomationIn"];
 export type AutomationOut = S["AutomationOut"];
 export type AutomationPatch = S["AutomationPatch"];
+export type BlockedAccountOut = S["BlockedAccountOut"];
 export type BoardPositionIn = S["BoardPositionIn"];
 export type BonusSource = S["BonusSource"];
 export type BonusStatus = S["BonusStatus"];
