@@ -46,7 +46,7 @@ const flyoutItems = (f: PortalFlyout) => f.groups.flatMap((g) => g.items);
 const NavIcon = ({ icon }: { icon: IconName }) => <Icon name={icon} size={17} strokeWidth={1.8} className="nav-item__icon" />;
 
 /**
- * Client portal menu, laid out like the admin's: CRM, Funnel and VA each open their own sidebar beside the main
+ * Client portal menu, laid out like the admin's: System Blueprint, Funnel and VA each open their own sidebar beside the main
  * menu, which shrinks to its icons while it's open.
  */
 export function PortalSidebar({ business, subtitle }: PortalSidebarProps) {
@@ -73,7 +73,7 @@ export function PortalSidebar({ business, subtitle }: PortalSidebarProps) {
   const betaTester = useOverview(30).data?.betaTester === true;
   // Training appears once GoCWGL assigns the client a training.
   const training = useHasTraining();
-  // Request CRM shows unless the team turned it off for this client. The whole Funnel menu (Request Funnel, builds and
+  // Request Blueprint shows unless the team turned it off for this client. The whole Funnel menu (Request Funnel, builds and
   // Build progress) is hidden until the team turns it on in the client's profile.
   const showCrmPackages = useShowPackages("crm");
   const showFunnelPackages = useShowPackages("funnels");
@@ -86,7 +86,7 @@ export function PortalSidebar({ business, subtitle }: PortalSidebarProps) {
   const workTab = useWorkTab();
   // Time & activity (VA tracker and Attendance) is hidden until a VA request turns on the time tracker or Attendance.
   const tools = useVaTools();
-  // Revisions and New features (CRM menu) open once a CRM build is launched.
+  // Revisions and New features (System Blueprint menu) open once a CRM build is launched.
   const crmLaunched = useCrmLaunched();
   // Each service menu shows when the team offers it to this client (a new client gets only the one they signed up
   // for), or while they have work there to follow: CRM builds or requests, VA requests or a VA team.
@@ -111,7 +111,7 @@ export function PortalSidebar({ business, subtitle }: PortalSidebarProps) {
     items: g.items
       .map((e): PortalMenuEntry | null => {
         if (!isPortalFlyout(e)) return shown(e) ? e : null;
-        // The CRM menu (with My Sessions and Updates & Resources) only for clients with the CRM service.
+        // The System Blueprint menu (with My Sessions and Updates & Resources) only for clients with the CRM service.
         if (e.key === "crm-menu" && !hasCrm) return null;
         const fg = e.groups.map((x) => ({ ...x, items: x.items.filter((i) => shown(i, x.needsVa)) })).filter((x) => x.items.length);
         return fg.length ? { ...e, groups: fg } : null;
@@ -125,7 +125,7 @@ export function PortalSidebar({ business, subtitle }: PortalSidebarProps) {
   const server = useMenuCounts("portal", tab === "projects" && workTab === "projects" ? "vaprojects" : tab);
   const badges: Partial<Record<string, Badge>> = {
     ...Object.fromEntries(Object.entries(server).filter(([, n]) => n > 0).map(([t, n]) => [t, { text: String(n), tone: (t === "live" ? "green" : "brand") as Tone }])),
-    // Open to-dos on a build: they're on the CRM page's Build progress tab.
+    // Open to-dos on a build: they're on the System Blueprint page's Build progress tab.
     // Tasks & projects: tasks waiting for review plus project updates.
     ...((server.projects ?? 0) + (server.vaprojects ?? 0) > 0 && {
       projects: { text: String((server.projects ?? 0) + (server.vaprojects ?? 0)), tone: "brand" },
@@ -143,7 +143,7 @@ export function PortalSidebar({ business, subtitle }: PortalSidebarProps) {
   const isActive = (i: PortalMenuItem) => i.tab === tab && (!i.view || viewOf[tab] === i.view);
   const holds = (f: PortalFlyout, t: PortalTab) => flyoutItems(f).some((i) => i.tab === t);
 
-  // Clicking CRM, Funnel or VA opens that menu's own sidebar next to the main one, and the main menu shrinks to
+  // Clicking System Blueprint, Funnel or VA opens that menu's own sidebar next to the main one, and the main menu shrinks to
   // its icons. It stays while you move between its pages; hiding it (or going to a page outside it) brings the
   // full main menu back. "Expand" shows the full main menu beside it.
   const [panel, setPanel] = useState<{ tab: PortalTab; key: string | null }>({ tab, key: null });

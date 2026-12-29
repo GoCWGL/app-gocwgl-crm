@@ -132,7 +132,7 @@ function RequestCard({
         </div>
         <Badge tone={r.package === "growth" ? "cyan" : "purple"} mono>
           {(pkg?.label ?? r.package).toUpperCase()}
-          {pricedInBlueprint(r.package) ? " · PRICED IN BLUEPRINT" : pkg && (monthly ? ` · ${crmPlanSummary(plan, formatCents)}` : ` · ${formatCents(pkg.priceCents)}`)}
+          {pricedInBlueprint(r.package) ? " · PRICED IN BLUEPRINT" : pkg && (monthly ? ` · ${crmPlanSummary(plan, formatCents)}` : ` · ${formatCents(plan.totalCents)}`)}
         </Badge>
         <Badge tone={status.tone} dot>
           {status.label}
@@ -189,7 +189,7 @@ function RequestCard({
             monthly
               ? `${formatCents(crmPaymentCents(plan, r.paymentsPaid + 1))} ${plan.downCents && r.paymentsPaid === 0 ? "down payment" : "payment"} ${r.paymentsPaid + 1} of ${r.paymentsTotal}`
               : pkg
-                ? `${formatCents(pkg.priceCents)} ${pkg.label}`
+                ? `${formatCents(plan.totalCents)} ${pkg.label}`
                 : undefined
           }
           // A monthly plan: once a payment is in, the next one can be sent.

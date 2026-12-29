@@ -556,286 +556,6 @@
   }
 }
 
-// Renting vs owning: controls and savings on the left, the cost of each CRM on the right.
-.crm-cost {
-  display: grid;
-  grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
-  border: 1px solid $line-faint;
-  border-radius: 22px;
-  background: $white;
-  box-shadow: $shadow-card;
-  overflow: hidden;
-
-  @include down(lg) {
-    grid-template-columns: 1fr;
-  }
-
-  &__panel {
-    @include stack(22px);
-    padding: 26px 24px;
-    background: linear-gradient(180deg, #f7f5ff 0%, #f2f8fc 100%);
-    border-right: 1px solid $line-faint;
-
-    @include down(lg) {
-      border-right: 0;
-      border-bottom: 1px solid $line-faint;
-    }
-  }
-
-  &__control {
-    @include stack(10px);
-  }
-
-  &__control-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-  }
-
-  &__label {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: $muted-light;
-  }
-
-  &__value {
-    font-family: $font-mono;
-    font-size: 28px;
-    font-weight: 800;
-    color: $ink;
-  }
-
-  &__range {
-    --fill: 20%;
-    width: 100%;
-    height: 6px;
-    margin: 6px 0;
-    border-radius: $radius-pill;
-    appearance: none;
-    background: linear-gradient(90deg, $violet-soft var(--fill), rgba(124, 77, 255, 0.15) var(--fill));
-    cursor: pointer;
-
-    &::-webkit-slider-thumb {
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      border: 4px solid $white;
-      border-radius: 50%;
-      background: $violet-soft;
-      box-shadow: 0 2px 8px rgba(124, 77, 255, 0.45);
-    }
-
-    &::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
-      border: 4px solid $white;
-      border-radius: 50%;
-      background: $violet-soft;
-      box-shadow: 0 2px 8px rgba(124, 77, 255, 0.45);
-    }
-
-    &:focus-visible {
-      outline: 2px solid rgba(124, 77, 255, 0.5);
-      outline-offset: 6px;
-    }
-  }
-
-  &__scale {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: $muted-light;
-  }
-
-  &__years {
-    align-self: stretch;
-
-    > * {
-      flex: 1;
-    }
-  }
-
-  &__result {
-    @include stack(6px);
-    margin-top: auto;
-    padding: 18px;
-    border-radius: 16px;
-    background: $white;
-    border: 1px solid rgba(16, 185, 129, 0.25);
-    box-shadow: $glow-green;
-  }
-
-  &__saving {
-    font-family: $font-mono;
-    font-size: 32px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: $green-700;
-  }
-
-  &__note {
-    font-size: 13px;
-    line-height: 1.5;
-    color: $ink-muted;
-
-    &--muted {
-      padding-top: 8px;
-      border-top: 1px solid $line-faint;
-      font-size: 12px;
-      color: $muted-light;
-    }
-  }
-
-  &__list {
-    @include stack(6px);
-    padding: 18px 24px 22px;
-  }
-
-  &__row {
-    display: flex;
-    gap: 14px;
-    padding: 14px 12px;
-    border-radius: 14px;
-    transition: background 0.15s ease;
-
-    &:hover {
-      background: $bg-soft;
-    }
-
-    &--own {
-      margin-top: 6px;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.07), rgba(16, 185, 129, 0.02));
-
-      &:hover {
-        background: linear-gradient(90deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.03));
-      }
-    }
-  }
-
-  &__mark {
-    --mark: #64748b;
-    @include center;
-    flex: none;
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    color: var(--mark);
-    background: color-mix(in srgb, var(--mark) 12%, white);
-    border: 1px solid color-mix(in srgb, var(--mark) 25%, white);
-
-    &--own {
-      color: $white;
-      background: linear-gradient(135deg, #34d399, #059669);
-      border: 0;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
-    }
-  }
-
-  &__body {
-    @include stack(7px);
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__row-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  &__name {
-    font-size: 14px;
-    font-weight: 800;
-    color: $ink;
-  }
-
-  &__plan {
-    margin-left: 4px;
-    font-weight: 600;
-    color: $muted-light;
-  }
-
-  &__amount {
-    font-family: $font-mono;
-    font-size: 18px;
-    font-weight: 800;
-    color: $ink-soft;
-
-    &--own {
-      font-size: 20px;
-      color: $green-700;
-    }
-  }
-
-  &__track {
-    height: 8px;
-    border-radius: $radius-pill;
-    background: #eef2f7;
-    overflow: hidden;
-  }
-
-  &__fill {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, #94a3b8, #64748b);
-    transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-
-    &--own {
-      background: linear-gradient(90deg, #34d399, #059669);
-    }
-  }
-
-  &__detail {
-    font-size: 12px;
-    color: $muted-light;
-  }
-
-  // Break-even badge: when renting overtakes the cost of owning, in years.
-  &__breakeven {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    align-self: flex-start;
-    padding: 4px 10px;
-    border-radius: $radius-pill;
-    font-size: 12px;
-    font-weight: 600;
-    color: #9a3412;
-    background: #fff7ed;
-    border: 1px solid #fed7aa;
-
-    strong {
-      font-weight: 800;
-      color: #c2410c;
-    }
-  }
-
-  &__payback {
-    white-space: nowrap;
-    padding: 1px 6px;
-    border-radius: 6px;
-    font-weight: 800;
-    color: $green-700;
-    background: rgba(16, 185, 129, 0.12);
-  }
-
-  &__footnote {
-    margin: 10px 12px 0;
-    font-size: 11px;
-    line-height: 1.5;
-    color: $muted-light;
-  }
-}
-
 // Small pieces shared by the CRM pages: section labels and round check marks.
 .crm-plan__covers-title {
   font-size: 12px;
@@ -955,6 +675,86 @@
       line-height: 1.6;
       color: $muted;
     }
+  }
+}
+
+// The Blueprint's price and the build's, side by side, then the Care plan across both.
+.blueprint-prices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  @include down(lg) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.blueprint-price {
+  @include stack(14px);
+  align-items: flex-start;
+  padding: 28px;
+  border: 1px solid $line-faint;
+  border-radius: 22px;
+  background: $white;
+  box-shadow: $shadow-soft;
+
+  @include down(lg) {
+    padding: 22px 20px;
+  }
+
+  &--blueprint {
+    border-color: rgba(124, 77, 255, 0.35);
+    background: linear-gradient(180deg, rgba(124, 77, 255, 0.07), $white 220px);
+  }
+
+  // A wide row: the text on the left, the list or the button on the right.
+  &--care {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 32px;
+    align-items: center;
+    grid-column: 1 / -1;
+
+    @include down(lg) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: $ink;
+  }
+
+  // Both amounts take the same height, so the terms under them line up.
+  &__amount {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: clamp(22px, 2.2vw, 28px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: $ink;
+  }
+
+  &--blueprint &__amount {
+    font-size: 46px;
+    color: $violet;
+  }
+
+  &__terms {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: $muted;
+  }
+
+  &__action {
+    @include cluster(12px);
+    margin-top: auto;
+    padding-top: 6px;
   }
 }
 
@@ -1168,311 +968,6 @@
       color: $green-700;
       background: $green-50;
     }
-  }
-}
-
-// "First year free" pill on the Care plan.
-.crm-plan__care-free {
-  padding: 3px 10px;
-  border-radius: $radius-pill;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: $green-700;
-  background: $green-50;
-}
-
-
-// A rented CRM's brand logo on a white tile.
-.crm-cost__mark--logo {
-  background: $white;
-  border: 1px solid $line-soft;
-  box-shadow: $shadow-soft;
-}
-
-// ---------------------------------------------------------------- Packages: Growth and Premium as tabs
-// The packages as a wide pricing switch: each tab shows its name and price. A highlight in the picked package's
-// gradient slides behind it when the client switches, changing color on the way, with a sweep of light.
-// Registered so the highlight's colors blend from one package to the next instead of jumping.
-@property --tier-1 {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #7c3aed;
-}
-
-@property --tier-2 {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #4338ca;
-}
-
-.crm-tiers {
-  --tier-gap: 8px;
-  --tier-pad: 8px;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--tier-n, 2), minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  gap: var(--tier-gap);
-  width: 100%;
-  max-width: 1080px;
-  margin: 12px auto 0;
-  container: crm-tiers / inline-size;
-  padding: var(--tier-pad);
-  border: 1px solid var(--tier-line);
-  border-radius: 22px;
-  background: linear-gradient(135deg, var(--tier-soft), rgba(255, 255, 255, 0.7) 55%, var(--tier-soft));
-  transition:
-    background 0.35s ease,
-    border-color 0.35s ease;
-
-  // Growth, Premium and the upgrade from Growth (for clients who have Growth).
-  &--3 {
-    max-width: 1180px;
-  }
-
-  // Stacked on small screens: the highlight slides up and down instead.
-  @include down(sm) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  &--3 {
-    @include down(md) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  &__glide {
-    position: absolute;
-    top: var(--tier-pad);
-    left: var(--tier-pad);
-    width: calc((100% - 2 * var(--tier-pad) - (var(--tier-n) - 1) * var(--tier-gap)) / var(--tier-n));
-    height: calc(100% - 2 * var(--tier-pad));
-    overflow: hidden;
-    border-radius: 16px;
-    background:
-      radial-gradient(260px 130px at 100% 0%, var(--tier-glow), transparent 70%),
-      linear-gradient(135deg, var(--tier-1), var(--tier-2));
-    box-shadow: 0 16px 34px -12px var(--tier-1);
-    transform: translateX(calc(var(--tier-i) * (100% + var(--tier-gap))));
-    transition:
-      transform 0.5s cubic-bezier(0.65, 0, 0.25, 1),
-      --tier-1 0.5s ease,
-      --tier-2 0.5s ease,
-      box-shadow 0.5s ease;
-    pointer-events: none;
-
-    // A slow drifting shine, so the picked tab feels alive.
-    &::before {
-      content: "";
-      position: absolute;
-      inset: -40%;
-      background: radial-gradient(closest-side, rgba(255, 255, 255, 0.22), transparent);
-      animation: crm-tier-drift 7s ease-in-out infinite alternate;
-    }
-
-    @at-root .crm-tiers--3 & {
-      @include down(md) {
-        width: calc(100% - 2 * var(--tier-pad));
-        height: calc((100% - 2 * var(--tier-pad) - (var(--tier-n) - 1) * var(--tier-gap)) / var(--tier-n));
-        transform: translateY(calc(var(--tier-i) * (100% + var(--tier-gap))));
-      }
-    }
-
-    @include down(sm) {
-      width: calc(100% - 2 * var(--tier-pad));
-      height: calc((100% - 2 * var(--tier-pad) - (var(--tier-n) - 1) * var(--tier-gap)) / var(--tier-n));
-      transform: translateY(calc(var(--tier-i) * (100% + var(--tier-gap))));
-    }
-  }
-
-  // A band of light that sweeps across once each time a tab is picked (it restarts on every switch).
-  &__sheen {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
-    transform: translateX(-110%);
-    animation: crm-tier-sheen 0.9s 0.25s ease-out forwards;
-  }
-
-  &__tab {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    min-width: 0;
-    padding: 18px 22px;
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.72);
-    text-align: left;
-    cursor: pointer;
-    transition:
-      background 0.3s ease,
-      border-color 0.3s ease;
-
-    &:hover {
-      border-color: var(--tier-line);
-      background: $white;
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--tier-1);
-      outline-offset: 2px;
-    }
-
-    // The picked tab is see-through, so the highlight sliding underneath shows.
-    &[aria-selected="true"] {
-      border-color: transparent;
-      background: transparent;
-    }
-
-  }
-
-  &__radio {
-    @include center;
-    flex: none;
-    width: 22px;
-    height: 22px;
-    border: 2px solid var(--tier-line);
-    border-radius: 50%;
-    color: transparent;
-    transition: all 0.3s ease;
-
-    [aria-selected="true"] > & {
-      border-color: $white;
-      color: var(--tier-1);
-      background: $white;
-    }
-  }
-
-  &__text {
-    @include stack(3px);
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__name {
-    @include cluster(8px);
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    color: $ink;
-    transition: color 0.3s ease;
-  }
-
-  // Sits on the tab's top edge, like a "most popular" badge.
-  &__tag {
-    position: absolute;
-    top: -9px;
-    right: 18px;
-    padding: 2px 8px;
-    border: 1px solid $peach-strong;
-    border-radius: $radius-pill;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: $orange-ink;
-    background: $peach;
-  }
-
-  &__kind {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: $muted-light;
-    transition: color 0.3s ease;
-  }
-
-  &__price {
-    @include stack(3px);
-    align-items: flex-end;
-    font-family: $font-mono;
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: $ink;
-    transition: color 0.3s ease;
-
-    small {
-      font-family: $font-sans;
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: 0;
-      color: $muted-light;
-      white-space: nowrap;
-      transition: color 0.3s ease;
-    }
-  }
-
-  [aria-selected="true"] > &__text &__name,
-  [aria-selected="true"] > &__text &__kind,
-  [aria-selected="true"] > &__price,
-  [aria-selected="true"] > &__price small {
-    color: $white;
-  }
-
-  [aria-selected="true"] > &__text &__kind,
-  [aria-selected="true"] > &__price small {
-    color: rgba(255, 255, 255, 0.8);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &__glide {
-      transition: none;
-
-      &::before {
-        animation: none;
-      }
-    }
-
-    &__sheen {
-      display: none;
-    }
-  }
-}
-
-// When the switch is too narrow for a tab's name and price side by side, the price drops under the name.
-@container crm-tiers (max-width: 640px) {
-  .crm-tiers__tab {
-    flex-wrap: wrap;
-    gap: 8px 12px;
-    padding: 14px 16px;
-  }
-
-  .crm-tiers__price {
-    align-items: flex-start;
-    width: 100%;
-    padding-left: 34px;
-  }
-}
-
-@container crm-tiers (max-width: 1000px) {
-  .crm-tiers--3 .crm-tiers__tab {
-    flex-wrap: wrap;
-    gap: 8px 12px;
-    padding: 16px 18px;
-  }
-
-  .crm-tiers--3 .crm-tiers__price {
-    align-items: flex-start;
-    width: 100%;
-    padding-left: 34px;
-  }
-}
-
-@keyframes crm-tier-sheen {
-  to {
-    transform: translateX(110%);
-  }
-}
-
-@keyframes crm-tier-drift {
-  from {
-    transform: translate(-20%, -10%);
-  }
-  to {
-    transform: translate(25%, 15%);
   }
 }
 
@@ -1905,60 +1400,6 @@
       flex: none;
       margin-top: 2px;
     }
-  }
-}
-
-// What both packages share, shown once under the tabs.
-.crm-shared {
-  @include stack(12px);
-
-  &__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-    gap: 14px;
-  }
-
-  &__card {
-    @include stack(14px);
-    padding: 20px 22px;
-    border: 1px solid $line-faint;
-    border-radius: 18px;
-    background: $white;
-
-    &--care {
-      border-color: rgba(16, 185, 129, 0.25);
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(8, 145, 178, 0.03));
-    }
-  }
-
-  &__card-head {
-    @include row(10px);
-
-    .crm-plan__care-free {
-      margin-left: auto;
-    }
-  }
-
-  &__icon {
-    @include center;
-    flex: none;
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    color: $violet;
-    background: rgba(124, 77, 255, 0.1);
-
-    &--green {
-      color: $green-700;
-      background: $green-50;
-    }
-  }
-
-  &__title {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 800;
-    color: $ink;
   }
 }
 

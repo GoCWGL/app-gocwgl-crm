@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { BLUEPRINT_OFFER } from "@/data/auth";
 import { Button, Field, FormError, Icon, IconTile, Input, Modal, Textarea, buttonClass } from "@/components/ui";
 import { formatCents } from "@/utils/format/money";
 import { useCreatePortalTicket } from "@/utils/hooks/useSupport";
@@ -177,7 +178,7 @@ export function PaymentNotes({
   later,
 }: {
   reference?: string;
-  /** Paid later, from an invoice: a new CRM (its $500 Blueprint, then the build), or an upgrade once its quote is approved. */
+  /** Paid later, from an invoice: a new system (its Blueprint, then the build), or an upgrade once its quote is approved. */
   later?: "blueprint" | "upgrade";
 }) {
   const me = useMe().data;
@@ -207,7 +208,7 @@ export function PaymentNotes({
         <li>
           {later === "upgrade"
             ? "Your invoice comes after you approve the upgrade quote, with its Wise payment link."
-            : "Your $500 Blueprint invoice comes after your call. Your build invoice comes after you approve the Blueprint."}{" "}
+            : `Your ${BLUEPRINT_OFFER.price} Blueprint invoice comes after your call. Your build has its own invoice, only after you approve the plan and price in writing.`}{" "}
           Invoices also show in your portal.
         </li>
       ) : (

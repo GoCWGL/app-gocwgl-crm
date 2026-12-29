@@ -18,7 +18,7 @@ type Money = (cents: number) => string;
 
 /**
  * Affiliate: the client's referral ID, the list of everyone who signed up with it, and how each bonus works.
- * CRM bonus: in progress until the referred client has paid the full price, then the client claims it. VA bonus: a countdown of 30 days of 8+ hours by
+ * Build bonus (`crm` in the API): in progress until the referred client has paid their build's full price (the Blueprint alone doesn't earn it), then the client claims it. VA bonus: a countdown of 30 days of 8+ hours by
  * their hourly VAs, then the client claims it. The GoCWGL team pays both.
  */
 
@@ -55,7 +55,7 @@ export function AffiliateSection() {
           <div className="stack stack--4 u-grow">
             <span className="text-strong affiliate-hero__title">Refer a business and earn</span>
             <span className="text-small">
-              {money(a.simpleBonusCents)} when they fully pay for a CRM package, and {money(a.clientVaBonusCents)} when they work with VAs on
+              {money(a.simpleBonusCents)} when they fully pay for a System Blueprint build, and {money(a.clientVaBonusCents)} when they work with VAs on
               the hourly rate.
             </span>
           </div>
@@ -128,7 +128,7 @@ export function AffiliateSection() {
                 <tr>
                   <th>Business you referred</th>
                   <th>Joined</th>
-                  <th>CRM package bonus</th>
+                  <th>Build bonus</th>
                   <th>VA bonus (hourly rate)</th>
                 </tr>
               </thead>
@@ -167,13 +167,13 @@ export function AffiliateSection() {
 
       <PayoutCard
         payout={a.payout}
-        bonuses={`${money(a.simpleBonusCents)} for a fully paid CRM package, and ${money(a.clientVaBonusCents)} for VAs on the hourly rate`}
+        bonuses={`${money(a.simpleBonusCents)} for a fully paid System Blueprint build, and ${money(a.clientVaBonusCents)} for VAs on the hourly rate`}
       />
     </div>
   );
 }
 
-/** Where the referred client is with their CRM: in progress until it's fully paid, then Claim. */
+/** Where the referred client is with their build: in progress until it's fully paid, then Claim. */
 function CrmBonus({ r, money, expected, accepted }: { r: Referral; money: Money; expected: number; accepted: boolean }) {
   const claim = useClaimClientCrmBonus();
   const state = crmBonusState(r);
@@ -190,13 +190,13 @@ function CrmBonus({ r, money, expected, accepted }: { r: Referral; money: Money;
       {state.key === "progress" &&
         (monthly && r.crmPaymentsPaid > 0 ? (
           <Countdown
-            label="CRM payments made"
+            label="Build payments made"
             done={r.crmPaymentsPaid}
             total={r.crmPaymentsTotal}
             unit="payment"
           />
         ) : (
-          <span className="text-small">{r.crm === "invoiced" ? "Invoiced · waiting for full payment" : "Requested a CRM · not invoiced yet"}</span>
+          <span className="text-small">{r.crm === "invoiced" ? "Invoiced · waiting for full payment" : "Requested · build not invoiced yet"}</span>
         ))}
       {state.key === "earned" && (
         <ClaimBonus referralId={r.id} amount={amount} claim={claim} accepted={accepted} reached={`Fully paid${r.crmPaidAt ? ` ${formatShort(r.crmPaidAt)}` : ""}`} />
@@ -306,7 +306,7 @@ function AcceptConditions() {
           checked={read}
           disabled={!allowed || accept.isPending}
           onChange={(e) => setRead(e.target.checked)}
-          label="I’ve read the conditions to earn above and I understand how the CRM and VA bonuses work, including that project requests don’t count."
+          label="I’ve read the conditions to earn above and I understand how the build and VA bonuses work, including that the Blueprint on its own and project requests don’t count."
         />
         {!allowed && <span className="text-small">Only the portal owner can accept these.</span>}
         <FormError error={accept.error} />
@@ -336,10 +336,13 @@ function HowItWorks({ crm, va }: { crm: string; va: string }) {
         </ul>
       </article>
       <article className="card affiliate-how__card">
-        <span className="kicker">CRM PACKAGE · {crm}</span>
-        <span className="text-strong">Earned once the CRM is paid in full</span>
+        <span className="kicker">SYSTEM BLUEPRINT BUILD · {crm}</span>
+        <span className="text-strong">Earned once the build is paid in full</span>
         <ul className="affiliate-how__list">
-          <li>The client you referred buys a custom CRM from GoCWGL.</li>
+          <li>The client you referred gets their Blueprint, then goes ahead with the build.</li>
+          <li>
+            <strong>The build only.</strong> Paying for the Blueprint on its own doesn’t earn the bonus.
+          </li>
           <li>Paying once: you earn it when their full payment is verified.</li>
           <li>On a payment plan: you earn it after their last payment, not the first.</li>
           <li>Until then it shows as In progress. Once they’ve fully paid, claim your bonus in the list.</li>

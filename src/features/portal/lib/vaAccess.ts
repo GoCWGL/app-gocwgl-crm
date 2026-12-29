@@ -29,7 +29,7 @@ export function useFunnelMenu(): { known: boolean; has: boolean } {
 }
 
 /**
- * The CRM packages ("Request CRM") and VA packages ("Request VA") show unless the team turned them off for this client;
+ * The Blueprint offer ("Request Blueprint") and VA packages ("Request VA") show unless the team turned them off for this client;
  * the Funnel packages ("Request Funnel", with the whole Funnel menu) only once the team turns them on.
  */
 export function useShowPackages(kind: "crm" | "funnels" | "va"): boolean {
@@ -40,8 +40,8 @@ export function useShowPackages(kind: "crm" | "funnels" | "va"): boolean {
 }
 
 /**
- * Whether this client keeps the Growth and Premium packages and the $800 Care plan: they joined before the one custom CRM
- * offer (the API decides). Until it's known, `known` is false: show neither, so prices never flash the wrong way.
+ * Whether this client's CRM keeps the $800 Care plan: they joined, or asked for a CRM package, before the Blueprint offer
+ * (the API decides). Growth and Premium themselves aren't offered to anyone anymore. `known` is false while loading.
  */
 export function useCrmTiers(): { known: boolean; tiers: boolean } {
   const overview = useOverview(30);

@@ -40,9 +40,9 @@ export type FunnelStatus = "live" | "build" | "pay" | "queued" | "quote";
 export type FunnelTypeKey = "lead" | "booking" | "webinar" | "sales" | "membership" | "custom";
 export type FunnelPackageKey = "foundation" | "bundle" | "vip";
 /**
- * "growth" (Growth CRM) and "custom" (Premium CRM, which was called Custom CRM) are offered; "upgrade" takes a client with
- * a Growth CRM to Premium; "simple" only on older requests. Clients who joined after those packages ask for a "build":
- * a custom CRM priced in their Blueprint (see useCrmTiers).
+ * "growth" (Growth CRM) and "custom" (Premium CRM, which was called Custom CRM) are no longer
+ * offered: requests made for them keep their names, prices and plans. "upgrade" takes a client paying for Growth to
+ * Premium; "simple" only on older requests. Everyone else asks for a "build": the System Blueprint (see data/blueprint.ts).
  */
 export type CrmPackageKey = "simple" | "growth" | "custom" | "upgrade" | "build";
 
@@ -63,7 +63,7 @@ export type CustomLink = { id: string; label: string; url: string; touched: bool
 export const PORTAL_PAGES: Record<PortalTab, { title: string; subtitle: string }> = {
   dashboard: { title: "Dashboard", subtitle: "Your VA team right now, and everything that needs a look." },
   funnels: { title: "Funnels", subtitle: "The funnels built for you, how they perform, and requests for new ones." },
-  crm: { title: "CRM", subtitle: "Your CRM builds, the packages to get one, and the progress on everything GoCWGL is building for you." },
+  crm: { title: "System Blueprint", subtitle: "The plan for your business system, your builds, and the progress on everything GoCWGL is building for you." },
   attendance: { title: "Attendance", subtitle: "When your VAs clock in and out, and whether they're on time for the schedule you set." },
   assets: { title: "Assets", subtitle: "Logins, links and notes your VAs need. You choose which VA can see each one." },
   journal: { title: "VA tracker", subtitle: "Everything your VAs logged for your business, day by day." },
@@ -82,7 +82,7 @@ export const PORTAL_PAGES: Record<PortalTab, { title: string; subtitle: string }
   recordings: { title: "My Recordings", subtitle: "Recordings of your sessions with GoCWGL, to watch again anytime." },
   appointments: { title: "My Appointments", subtitle: "Your calls with GoCWGL: what's coming up, and the ones you've had." },
   announcements: { title: "Announcements", subtitle: "News from GoCWGL: new features, changes and things to know." },
-  documents: { title: "My Documents", subtitle: "Files you and GoCWGL share: blueprints, guides, logos and anything else for your CRM." },
+  documents: { title: "My Documents", subtitle: "Files you and GoCWGL share: blueprints, guides, logos and anything else for your system." },
   forms: { title: "My Forms", subtitle: "Forms GoCWGL asks you to fill in, and the answers you've sent." },
 };
 
@@ -111,8 +111,8 @@ export const PORTAL_PAGE_GUIDE: Record<PortalTab, { purpose: string; points: str
     points: ["Your funnel builds: live funnels and the ones being built", "Request Funnel: compare the packages and send a request", "Build progress: the timeline and the to-dos we need from you"],
   },
   crm: {
-    purpose: "Your CRM with GoCWGL, from choosing a package to the changes you want after it launches.",
-    points: ["Request CRM: compare Growth and Premium, choose how to pay, and book a call", "Your CRM builds and their build progress", "After launch: ask for revisions or new features"],
+    purpose: "Your business system with GoCWGL, from the Blueprint to the changes you want after it launches.",
+    points: ["Request Blueprint: see what you get and the price, tell us what you need, and book a free call", "Your builds and their build progress", "After launch: ask for revisions or new features"],
   },
   recordings: {
     purpose: "Every recorded session with GoCWGL (discovery, blueprint, training) in one place.",
@@ -123,11 +123,11 @@ export const PORTAL_PAGE_GUIDE: Record<PortalTab, { purpose: string; points: str
     points: ["See your upcoming calls and join with one click", "Look back at the calls you've had", "Book a new call when you need one"],
   },
   announcements: {
-    purpose: "Updates from GoCWGL about your CRM and our services.",
+    purpose: "Updates from GoCWGL about your system and our services.",
     points: ["Pinned updates stay at the top", "Read new features, changes and tips", "Open the link on an update for more"],
   },
   documents: {
-    purpose: "The files for your CRM, shared between you and GoCWGL.",
+    purpose: "The files for your system, shared between you and GoCWGL.",
     points: ["Download what your team shares with you", "Upload logos, spreadsheets or anything we need", "Remove files you uploaded"],
   },
   forms: {
@@ -222,7 +222,7 @@ export const PORTAL_PAGE_GUIDE: Record<PortalTab, { purpose: string; points: str
   },
 };
 
-/** One page in the portal menu. `view` opens one tab of that page (CRM, Funnels and VA tracker have tabs). */
+/** One page in the portal menu. `view` opens one tab of that page (System Blueprint, Funnels and VA tracker have tabs). */
 export type PortalMenuItem = {
   key: string;
   tab: PortalTab;
@@ -231,7 +231,7 @@ export type PortalMenuItem = {
   view?: "builds" | "packages" | "progress" | CrmAfterLaunchView;
   /** Shown only once the client has an active VA: new clients don't see it yet. */
   needsVa?: boolean;
-  /** Stands out in the brand orange (Request CRM, Request Funnel). */
+  /** Stands out in the brand orange (Request Blueprint, Request Funnel). */
   highlight?: boolean;
 };
 
@@ -257,19 +257,19 @@ const page = (tab: PortalTab, label: string, icon: IconName, extra?: Partial<Por
   ...extra,
 });
 
-/** CRM pages that open once a CRM build is launched: change what's built, or ask for something new. */
+/** System Blueprint pages that open once a build is launched: change what's built, or ask for something new. */
 export type CrmAfterLaunchView = "revisions" | "features";
 
-/** Build pages (CRM, Funnels) share the same three tabs. */
-const buildPages = (tab: "crm" | "funnels", noun: string, request: string, icon: IconName): PortalMenuItem[] => [
+/** Build pages (System Blueprint, Funnels) share the same three tabs. */
+const buildPages = (tab: "crm" | "funnels", builds: string, request: string, icon: IconName): PortalMenuItem[] => [
   // First and highlighted: where the client asks for a new one (the packages to pick from).
   page(tab, request, "sparkle", { key: `${tab}-packages`, view: "packages", highlight: true }),
-  page(tab, `Your ${noun} builds`, icon, { key: `${tab}-builds`, view: "builds" }),
+  page(tab, builds, icon, { key: `${tab}-builds`, view: "builds" }),
   page(tab, "Build progress", "gauge", { key: `${tab}-progress`, view: "progress" }),
 ];
 
 /**
- * The client portal menu, the same way as the admin's: CRM, Funnel and VA each open their own second sidebar with
+ * The client portal menu, the same way as the admin's: System Blueprint (key "crm"), Funnel and VA each open their own second sidebar with
  * their pages, and the main menu shrinks to its icons beside it.
  */
 export const PORTAL_MENU: Array<{ title: string; items: PortalMenuEntry[] }> = [
@@ -279,11 +279,11 @@ export const PORTAL_MENU: Array<{ title: string; items: PortalMenuEntry[] }> = [
     items: [
       {
         key: "crm-menu",
-        label: "CRM",
-        icon: "users",
-        description: "Your CRM builds, packages and progress",
+        label: "System Blueprint",
+        icon: "clipboard",
+        description: "Your Blueprint, builds and progress",
         groups: [
-          { items: buildPages("crm", "CRM", "Request CRM", "rocket") },
+          { items: buildPages("crm", "Your builds", "Request Blueprint", "rocket") },
           {
             title: "After launch",
             items: [
@@ -311,7 +311,7 @@ export const PORTAL_MENU: Array<{ title: string; items: PortalMenuEntry[] }> = [
         label: "Funnel",
         icon: "funnel",
         description: "Your funnels, packages and progress",
-        groups: [{ items: buildPages("funnels", "funnel", "Request Funnel", "funnel") }],
+        groups: [{ items: buildPages("funnels", "Your funnel builds", "Request Funnel", "funnel") }],
       },
       {
         key: "vas",
@@ -451,9 +451,6 @@ export const CRM_BOOKING_URL = "https://app.gocwgl.com/book/gocwgl-crm-discovery
 /** Where "Become a client" on the sign-in page sends someone who picked a CRM, once their request is sent (gets ?notes=). */
 export const STRATEGY_CALL_URL = "https://app.gocwgl.com/book/gocwgl-strategy-call";
 
-/** The CRM packages clients can request (gocwgl.com/pricing/crm). Simple CRM is no longer offered; older Simple requests keep their label. */
-export const OFFERED_CRM_PACKAGES: Array<"growth" | "custom"> = ["growth", "custom"];
-
 /**
  * Whether to offer this client the upgrade from Growth to Premium (the API checks the same): they've made their first
  * Growth payment (in full or the down payment), and don't have Premium yet (a Premium CRM with a payment made) or an
@@ -487,7 +484,7 @@ const monthly = (key: CrmPaymentPlanKey, months: 6 | 12, paymentCents: number, d
   key, label: `${months}-month plan`, payments: months + (downCents ? 1 : 0), months, downCents, paymentCents,
   totalCents: downCents + months * paymentCents,
 });
-/** What a client can pick now. */
+/** The plans on Growth, Premium and upgrade requests. Only the upgrade can still be requested. */
 const CRM_PLANS: Record<"growth" | "custom" | "upgrade", CrmPaymentPlanOption[]> = {
   growth: [oneTime(850_000), monthly("6_months_down", 6, 85_000, 340_000), monthly("12_months_down", 12, 42_500, 340_000)],
   custom: [oneTime(1_500_000), monthly("6_months_down", 6, 150_000, 600_000), monthly("12_months_down", 12, 75_000, 600_000)],
@@ -517,404 +514,58 @@ export const crmPlanSummary = (o: CrmPaymentPlanOption, cents: (n: number) => st
 
 type CrmPackageCopy = {
   label: string;
-  priceCents: number;
-  /** The pricing page's line above the name, e.g. "Business Growth CRM". */
+  /** Missing for a "build": its price comes from the client's Blueprint. */
+  priceCents?: number;
   kind: string;
   tagline: string;
-  /** Who it's for. */
-  audience: string;
-  tag?: string;
   timeline: string;
-  includes: string[];
-  /** `includes` sorted into headed groups for the package card (everything in `includes`, once). */
-  groups?: Array<{ title: string; icon: IconName; items: string[] }>;
-  /** Above the groups, e.g. "Everything in Growth, plus:". */
-  groupsLead?: string;
-  /** What's left out, shown under the groups. */
-  limits?: string;
-  /** Shown under the list, e.g. what changes cost after launch. */
-  note?: string;
 };
 
-const GROWTH_GROUPS: NonNullable<CrmPackageCopy["groups"]> = [
-  {
-    title: "Sales",
-    icon: "pipeline",
-    items: [
-      "A dashboard with your key numbers",
-      "Leads with sources, scoring and follow-up reminders",
-      "Contacts, companies (basic), sales pipeline and deals",
-    ],
-  },
-  {
-    title: "Clients",
-    icon: "users",
-    items: [
-      "Client records and onboarding checklists",
-      "Programs & services, appointments & sessions",
-      "Client progress (basic): goals and milestones",
-      "A simple client portal: session recordings, announcements, shared documents and appointments",
-    ],
-  },
-  {
-    title: "Courses & learning",
-    icon: "graduation",
-    items: ["Course sales pages with descriptions and pricing", "Course inquiry and registration forms"],
-  },
-  {
-    title: "Operations",
-    icon: "clipboard",
-    items: ["Tasks and a shared calendar", "Forms, landing pages and your website pages", "Documents, stored with the right client"],
-  },
-  {
-    title: "Growth & finance",
-    icon: "dollar",
-    items: [
-      "Basic email campaigns and communication integrations",
-      "Standard automation workflows",
-      "Products & packages, invoices, payment tracking and standard online payments",
-      "Lead, sales, revenue and client reports",
-    ],
-  },
-  {
-    title: "Setup & administration",
-    icon: "settings",
-    items: [
-      "Your logo, accent colors and wording",
-      "Custom fields, pipeline and dashboard set up for you",
-      "Team members and standard roles, with unlimited logins",
-      "Selected integrations, workspace settings, and help & support",
-      "Team training and 90 days of priority support",
-    ],
-  },
-];
-
-const PREMIUM_GROUPS: NonNullable<CrmPackageCopy["groups"]> = [
-  {
-    title: "Sales",
-    icon: "pipeline",
-    items: [
-      "Custom CRM modules built for your business",
-      "Advanced pipeline, lead and deal management",
-      "Richer links between contacts, companies, deals and clients",
-    ],
-  },
-  {
-    title: "Clients",
-    icon: "users",
-    items: [
-      "Advanced client lifecycle and custom client records",
-      "Custom onboarding workflows",
-      "Advanced client progress tracking",
-      "An advanced client portal, with courses, lessons, quizzes and certificates",
-    ],
-  },
-  {
-    title: "Courses & learning",
-    icon: "graduation",
-    items: [
-      "Course and lesson management",
-      "Student accounts, enrollments and course access",
-      "Learning progress tracking and course automations",
-      "Optional, as scoped: quizzes, assignments, certificates, memberships and subscription courses",
-    ],
-  },
-  {
-    title: "Operations",
-    icon: "clipboard",
-    items: ["Advanced forms and page customization", "Complex document workflows", "Advanced team operations"],
-  },
-  {
-    title: "Growth & finance",
-    icon: "dollar",
-    items: [
-      "Advanced automation builder: multi-step workflows, conditions and branching",
-      "Automation monitoring and error handling",
-      "Subscriptions, recurring payments and custom invoice processes",
-      "Custom dashboards, KPIs, forecasting, and course and team reports",
-    ],
-  },
-  {
-    title: "Setup & administration",
-    icon: "settings",
-    items: [
-      "Custom roles, detailed permissions, and security and audit features as scoped",
-      "Multiple advanced integrations",
-      "Fuller branding, custom data structures and terminology",
-      "Your data moved over, as agreed",
-      "Dedicated implementation, team training and 90 days of priority support",
-    ],
-  },
-];
-
-const FEATURE_NOTE = "Once your CRM is launched and you and GoCWGL both mark it complete, each new feature starts at $100, depending on how complex it is.";
-
-export const CRM_PACKAGES: Record<CrmPackageKey, CrmPackageCopy> = {
+export const CRM_PACKAGES = {
   simple: {
     label: "Simple CRM",
     priceCents: 1_000_000,
     kind: "Simple CRM",
     tagline: "Everything a growing business needs to track leads and close deals.",
-    audience: "No longer offered.",
     timeline: "About 8–10 weeks",
-    includes: [],
   },
   growth: {
     label: "Growth CRM",
     priceCents: 850_000,
     kind: "Business Growth CRM",
     tagline: "The complete CRM for smaller teams: leads, clients, sessions and payments in one place.",
-    audience: "For independent business, executive and online coaches, business consultants, and small coaching or consulting firms.",
     timeline: "About 12–15 weeks after approval",
-    includes: GROWTH_GROUPS.flatMap((g) => g.items),
-    groups: GROWTH_GROUPS,
-    limits:
-      "Not included: fully custom modules, complex automations, advanced reports, a full course platform with quizzes and certificates, complex integrations, advanced permissions, and large or complex data moves. Those come with Premium, or as a custom quote.",
-    note: FEATURE_NOTE,
   },
   custom: {
     label: "Premium CRM",
     priceCents: 1_500_000,
     kind: "Advanced Business CRM",
-    tag: "MOST ADVANCED",
     tagline: "Everything in Growth, plus advanced automation, custom modules and a full course platform.",
-    audience:
-      "For established coaching companies, growing consulting firms, multi-coach organizations, businesses with several teams, and coaches or consultants selling online courses or memberships.",
     timeline: "About 12–15 weeks after approval",
-    includes: PREMIUM_GROUPS.flatMap((g) => g.items),
-    groups: PREMIUM_GROUPS,
-    groupsLead: "Everything in Growth, plus:",
-    limits:
-      "Premium is a starting point for advanced work, not unlimited development: how many modules, integrations, automations and courses, and the size of your data move, are set in your Blueprint.",
-    note: FEATURE_NOTE,
   },
   upgrade: {
     label: "Upgrade to Premium",
     priceCents: 650_000,
     kind: "From your Growth CRM",
-    tagline: "Turn the Growth CRM you already have into Premium. You pay only the difference.",
-    audience: "For clients with a Growth CRM who need advanced automation, custom modules or a course platform.",
+    tagline: "Add advanced automation, custom modules and a full course platform to the Growth CRM you already have. You pay only the difference.",
     timeline: "Timeline set in your upgrade quote",
-    includes: PREMIUM_GROUPS.flatMap((g) => g.items),
-    groups: PREMIUM_GROUPS,
-    groupsLead: "Everything in Growth, plus:",
-    limits:
-      "Premium is a starting point for advanced work, not unlimited development: how many modules, integrations, automations and courses, and the size of your data move, are set in your upgrade quote.",
-    note: FEATURE_NOTE,
   },
   build: {
-    label: "Custom CRM",
-    priceCents: 850_000,
+    label: "System Blueprint",
     kind: "Blueprint & Build",
-    tagline: "A CRM designed around how your business runs, then built for you.",
-    audience: "For small businesses that need one place for their clients, sales and daily work.",
-    timeline: "About 12–15 weeks after approval",
-    includes: [],
-    note: FEATURE_NOTE,
+    tagline: "The plan for your business system, then the build if you approve it.",
+    timeline: "Blueprint in 15 days, build about 60 days after approval",
   },
-};
-
-/** What a custom CRM can include, for clients who joined after the packages (same as gocwgl.com/pricing/crm). */
-const CRM_BUILD_GROUPS: NonNullable<CrmPackageCopy["groups"]> = [
-  {
-    title: "Sales",
-    icon: "pipeline",
-    items: ["A dashboard with your key numbers", "Leads with sources, scoring and follow-up reminders", "Contacts, companies, sales pipeline and deals"],
-  },
-  {
-    title: "Clients",
-    icon: "users",
-    items: [
-      "Client records and onboarding checklists",
-      "Programs & services, appointments & sessions",
-      "Client progress: goals and milestones",
-      "A client portal: session recordings, announcements, shared documents and appointments",
-    ],
-  },
-  {
-    title: "Operations",
-    icon: "clipboard",
-    items: [
-      "Tasks and a shared calendar",
-      "Forms, landing pages and your website pages",
-      "Course sales pages with inquiry and registration forms",
-      "Documents, stored with the right client",
-    ],
-  },
-  {
-    title: "Marketing & finance",
-    icon: "dollar",
-    items: ["Email campaigns and automation workflows", "Invoices, payment tracking and online payments", "Lead, sales, revenue and client reports"],
-  },
-  {
-    title: "Setup & administration",
-    icon: "rocket",
-    items: [
-      "Your logo, accent colors and wording (“Coaching Sessions” or “Consultations”)",
-      "Custom fields, pipeline and dashboard set up for you",
-      "Team members and roles, with unlimited logins",
-      "Selected integrations with the tools you keep",
-    ],
-  },
-  {
-    title: "Larger builds can add",
-    icon: "bolt",
-    items: [
-      "Custom modules made for your business",
-      "Multi-step automations with conditions",
-      "A full course platform with student accounts",
-      "Custom reports, detailed permissions and large data moves",
-    ],
-  },
-];
-
-/** The one custom CRM offer, worded like gocwgl.com. Its price is only where builds start. */
-export const CRM_BUILD_OFFER = {
-  title: "Your Business System, Designed and Built",
-  price: "$500 to start, deducted from your build. Custom CRM builds start at $8,500. You approve the plan and the fixed price before we build anything.",
-  larger: "Larger CRM builds cost more. The exact price comes from your Blueprint.",
-  payment: "Payment plans are available for custom CRM builds.",
-  care: "The Care plan after launch is quoted in your Blueprint, based on what we build.",
-  groups: CRM_BUILD_GROUPS,
-};
+} satisfies Record<CrmPackageKey, CrmPackageCopy>;
 
 /**
- * "What is a custom CRM?": the highlighted explainer at the very top of Get a CRM. Each row sets a subscription CRM
- * (HubSpot, GoHighLevel, Zoho and the like) against a custom CRM GoCWGL builds for the client.
- */
-export const CRM_EXPLAINER = {
-  kicker: "Custom CRM, explained",
-  title: "What is a custom CRM?",
-  /** Written for any reader, including someone who has never used business software: short sentences, no jargon. */
-  definition: [
-    {
-      key: "what",
-      icon: "journal",
-      title: "What it is",
-      text: "Think of a CRM as your business’s address book, diary and filing cabinet, all kept together on the computer. It remembers every customer, every phone call, every appointment and every sale, so nothing slips through the cracks.",
-    },
-    {
-      key: "rent",
-      icon: "receipt",
-      title: "Renting one",
-      text: "Most businesses rent theirs, like renting a house. They pay every month, the rent keeps going up, and they pay extra for each person who uses it. If they stop paying, they lose it.",
-    },
-    {
-      key: "own",
-      icon: "building",
-      title: "Owning a custom one",
-      text: "A custom CRM is like having a house built just for you, then owning it. We make it to fit the way your business already works. You pay for it once, as many of your staff can use it as you like, and it’s yours to keep.",
-    },
-  ],
-  rows: [
-    { key: "cost", icon: "dollar", topic: "What you pay", rented: "A bill every month that never ends, and it keeps going up", own: "You pay once to have it built. No monthly bill" },
-    { key: "seats", icon: "users", topic: "Your staff", rented: "You pay extra, every month, for each person who uses it", own: "Everyone on your team can use it at no extra cost" },
-    { key: "fit", icon: "pipeline", topic: "How it works", rented: "Made for everyone, so you have to work their way", own: "Made for you, so it works the way you already do" },
-    { key: "features", icon: "lock", topic: "What it can do", rented: "The useful parts often cost more to unlock", own: "Has what you need, without extras you’ll never use" },
-    { key: "data", icon: "shield", topic: "Your records", rented: "Kept by another company, under their rules", own: "Yours to keep. No one can take them away" },
-    { key: "tools", icon: "grid", topic: "Everything in one place", rented: "Often needs several other programs to do the job", own: "Bookings, emails, invoices and more, all in one place" },
-  ],
-} as const;
-
-/** "Why own your CRM": the reasons shown above the packages, to show clients what owning one is worth. */
-export const CRM_WHY_OWN = [
-  {
-    key: "own",
-    icon: "shield",
-    title: "It’s yours, not rented",
-    desc: "A rented CRM is a bill that never ends. Yours is an asset: nobody can raise your price, lock a feature behind a higher plan or close your account.",
-  },
-  {
-    key: "fit",
-    icon: "pipeline",
-    title: "Built around how you sell",
-    desc: "Your stages, fields, automations and your own words, like “Coaching Sessions” or “Consultations”. Menus you don’t need stay hidden.",
-  },
-  {
-    key: "seats",
-    icon: "users",
-    title: "No per-seat fees",
-    desc: "Rented CRMs charge for every login, every month. Yours has unlimited logins, so hiring doesn’t make your software bill grow.",
-  },
-  {
-    key: "connected",
-    icon: "bolt",
-    title: "One place for everything",
-    desc: "Leads, clients, sessions, courses, emails and invoices in one system, instead of five tools held together with workarounds.",
-  },
-] as const;
-
-/**
- * Rented CRMs the cost comparison uses (`logo`: the brand logo beside it, from Simple Icons; without one, the `mark`
- * initials in `color`), at their published list prices (checked November 2026; update them when they
- * change). Each costs: setup + (flat monthly + per-login monthly × logins) × months.
- */
-export const CRM_RENTED_OPTIONS = [
-  {
-    key: "hubspot-pro",
-    logo: "hubspot",
-    mark: "HS",
-    color: "#ff7a59",
-    name: "HubSpot",
-    plan: "Sales Hub Professional",
-    perSeatMonthlyCents: 9_000,
-    flatMonthlyCents: 0,
-    setupCents: 150_000,
-    pricing: "$90 per login a month (yearly plan), plus a $1,500 onboarding fee",
-  },
-  {
-    key: "hubspot-enterprise",
-    logo: "hubspot",
-    mark: "HS",
-    color: "#ff7a59",
-    name: "HubSpot",
-    plan: "Sales Hub Enterprise",
-    perSeatMonthlyCents: 15_000,
-    flatMonthlyCents: 0,
-    setupCents: 350_000,
-    pricing: "$150 per login a month (yearly plan), plus a $3,500 onboarding fee",
-  },
-  {
-    key: "ghl-unlimited",
-    logo: "gohighlevel",
-    mark: "HL",
-    color: "#2563eb",
-    name: "GoHighLevel",
-    plan: "Unlimited",
-    perSeatMonthlyCents: 0,
-    flatMonthlyCents: 29_700,
-    setupCents: 0,
-    pricing: "$297 a month, plus phone, SMS, email and AI usage billed on top",
-  },
-  {
-    key: "zoho-enterprise",
-    logo: "zoho",
-    mark: "Z",
-    color: "#e42527",
-    name: "Zoho CRM",
-    plan: "Enterprise",
-    perSeatMonthlyCents: 4_000,
-    flatMonthlyCents: 0,
-    setupCents: 0,
-    pricing: "$40 per login a month (yearly plan), with paid onboarding extra",
-  },
-] as const;
-
-/** The comparison's slider and period choices. */
-export const CRM_COMPARISON = {
-  defaultSeats: 10,
-  maxSeats: 50,
-  periods: [5, 7, 10] as const,
-};
-
-/**
- * The yearly Care plan after launch: keeps the CRM secure and up to date, with unlimited revisions to what's built.
- * Free for the first `freeYears` after launch, then `priceCents` a year. New features are quoted separately
+ * The yearly Care plan after launch: keeps the system secure and up to date, with unlimited revisions to what's built.
+ * The price (after a free first year) is only for clients
+ * with a Growth, Premium or older CRM; everyone else's is quoted in their Blueprint. New features are quoted separately
  * (`CRM_FEATURE_FROM_CENTS`).
  */
 export const CRM_CARE_PLAN = {
   priceCents: 80_000,
-  freeYears: 1,
   includes: [
     "Security updates, backups and monitoring",
     "Code, libraries and hosting kept up to date",
@@ -922,87 +573,8 @@ export const CRM_CARE_PLAN = {
   ],
 };
 
-/** New features (new menus, records, integrations, reports) start at this once the CRM is complete. */
+/** New features (new menus, records, integrations, reports) start at this once the build is complete. */
 export const CRM_FEATURE_FROM_CENTS = 10_000;
-
-/** What a CRM build's price pays for (both packages). */
-export const CRM_PRICE_BREAKDOWN = [
-  "Phase 1, the Blueprint: its $500 is deducted from your first build payment",
-  "About 12–15 weeks of design, building and testing, after you approve the Blueprint",
-  "Your data imported, and your branding on your own domain",
-  "Team training and 90 days of priority support after launch",
-];
-
-export const CRM_STEPS = [
-  { title: "Discovery call", desc: "Pick the package you have in mind, tell us what you need and book a free 30-minute call. We check that we’re a good fit." },
-  {
-    title: "Blueprint and approval",
-    desc: "$500 starts it. We map how your business runs, design the system and give you a fixed build price. You approve it in writing before we build.",
-  },
-  { title: "We build it", desc: "Your pipelines, records, forms, emails and automations, built in your branding, with updates in Build progress." },
-  { title: "Testing & your data", desc: "We test every step with test contacts, then move your contacts and records in." },
-  { title: "Train and go live", desc: "We train your team and launch together. Your first year of Care is included." },
-];
-
-export const CRM_FAQ = [
-  {
-    q: "What’s the difference between Growth and Premium?",
-    a: "Both share the same design, menu, unlimited logins, branding and training. Premium adds custom modules, advanced automation, a full course platform, an advanced client portal, subscriptions, custom reports and roles, more integrations, and your data moved over.",
-  },
-  {
-    q: "Can I sell online courses?",
-    a: "Growth has course sales pages and inquiry and registration forms. Premium adds the full course platform: lessons, student accounts and progress, with quizzes, assignments, certificates and memberships as scoped.",
-  },
-  { q: "Can I use my own words and hide menus I don’t need?", a: "Yes. Your CRM uses your terms, and menus you don’t use stay hidden." },
-  { q: "Do I own my CRM and my data?", a: "Yes. Everything we build and every record in it is yours, on your domain with your branding, and you can export your data at any time." },
-  {
-    q: "Are there monthly fees?",
-    a: "No subscription or per-login fees. The build is one price, paid at once or over 6 or 12 monthly payments that end with the plan. Your first year after launch is free: security updates, keeping your code up to date, and unlimited revisions. After that, the Care plan is $800 a year.",
-  },
-  {
-    q: "What’s the difference between a revision and a new feature?",
-    a: "A revision changes something already in your CRM: wording, fields, layout, pipeline stages, an automation’s timing. A new feature adds something it doesn’t do yet: a new menu, record type, integration or report. Revisions are unlimited with the Care plan; new features are quoted.",
-  },
-  {
-    q: "Can you move my data from my current CRM?",
-    a: "Yes, from GoHighLevel, HubSpot, Zoho or something else. Large or complex moves are part of Premium, or quoted separately with Growth.",
-  },
-  { q: "Will it work with my existing website?", a: "Yes. You get embed codes for your booking calendars and forms, and every submission becomes a contact in your CRM." },
-  {
-    q: "Can I add features after my CRM is built?",
-    a: "Yes. Once your CRM is launched and you and GoCWGL both mark it complete, each new feature starts at $100, depending on how complex it is. Request it from New features in the CRM menu and we quote it before any work starts.",
-  },
-  {
-    q: "How do I pay?",
-    a: "$500 starts your Blueprint, and we deduct it from your first build payment. The build is billed only after you approve the Blueprint and the build price. You choose how to pay when you request. Growth: $8,500 at once, or $3,400 down then $850 a month for 6 months or $425 a month for 12 months. Premium: $15,000 at once, or $6,000 down then $1,500 a month for 6 months or $750 a month for 12 months. Already on Growth? Once your first Growth payment is made, you can upgrade to Premium for the difference: $6,500 at once, or $2,600 down then $650 a month for 6 months or $325 a month for 12 months. Every plan adds up to the same price as paying at once. An upgrade doesn’t need a Blueprint: nothing is billed until you approve its quote. On a monthly plan you get one invoice per payment, in Invoices.",
-  },
-];
-
-
-/** CRM_FAQ for clients who joined after the packages: the answers that named a package or a set price are replaced. */
-const BUILD_ANSWERS: Record<string, string> = {
-  "Can I sell online courses?":
-    "Yes. Your CRM can include course sales pages with inquiry and registration forms. A larger build can add a full course platform: lessons, student accounts and progress, with quizzes, assignments, certificates and memberships if your Blueprint calls for them.",
-  "Are there monthly fees?": `No subscription or per-login fees. A Care plan covers security updates, keeping your code up to date, and unlimited revisions. ${CRM_BUILD_OFFER.care}`,
-  "Can you move my data from my current CRM?":
-    "Yes, from GoHighLevel, HubSpot, Zoho or something else. Large or complex moves cost more, and the price is in your Blueprint.",
-  "How do I pay?": `$500 starts your Blueprint, and we deduct it from your build. The build is billed only after you approve the Blueprint and the fixed price. ${CRM_BUILD_OFFER.payment}`,
-};
-export const CRM_BUILD_FAQ = [
-  { q: "How much does a custom CRM cost?", a: `Custom CRM builds start at $8,500. ${CRM_BUILD_OFFER.larger}` },
-  ...CRM_FAQ.filter((f) => !f.q.includes("Growth")).map((f) => ({ q: f.q, a: BUILD_ANSWERS[f.q] ?? f.a })),
-];
-/** CRM_STEPS for the same clients: no package to pick before the call, and no free first year of Care. */
-const BUILD_STEP_TEXT: Record<string, string> = {
-  "Discovery call": "Tell us what you need and book a free 30-minute call. We check that we’re a good fit.",
-  "Train and go live": "We train your team and launch together. You get 90 days of priority support.",
-};
-export const CRM_BUILD_STEPS = CRM_STEPS.map((s) => ({ ...s, desc: BUILD_STEP_TEXT[s.title] ?? s.desc }));
-/** The CRM page's "About this page" for the same clients. */
-export const CRM_BUILD_GUIDE = {
-  purpose: "Your CRM with GoCWGL, from the first call to the changes you want after it launches.",
-  points: ["Request CRM: see what a custom CRM can include, tell us what you need, and book a call", ...PORTAL_PAGE_GUIDE.crm.points.slice(1)],
-};
 
 /**
  * Pages a client only gets once they have an active VA. Tasks & projects, under "Your team", can show before: its

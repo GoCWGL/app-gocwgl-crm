@@ -2,17 +2,18 @@
 
 import { useState, type FormEvent } from "react";
 import { Badge, Button, ConfirmDialog, Field, FormError, Icon, Input, LoadState, Select, Textarea } from "@/components/ui";
-import { CRM_BUILD_OFFER, CRM_CARE_PLAN, CRM_FEATURE_FROM_CENTS, PRIORITIES } from "@/data/portal";
+import { BLUEPRINT_CARE } from "@/data/blueprint";
+import { CRM_CARE_PLAN, CRM_FEATURE_FROM_CENTS, PRIORITIES, pricedInBlueprint } from "@/data/portal";
 import type { ProjectOut } from "@/utils/api/models";
 import { formatShort } from "@/utils/format/dates";
 import { formatCents } from "@/utils/format/money";
-import { useCompletePortalBuild, usePortalBuilds } from "@/utils/hooks/useDelivery";
+import { useCompletePortalBuild, usePortalBuilds, usePortalCrmRequests } from "@/utils/hooks/useDelivery";
 import { useCreatePortalTicket, usePortalTickets } from "@/utils/hooks/useSupport";
 import { useCrmTiers } from "../lib/vaAccess";
 import { usePortal } from "../state/PortalContext";
 import { TICKET_TONES, TicketThread } from "./SupportSection";
 
-/** Revisions and feature requests are support tickets marked with this area, so they list here and in Support. */
+/** Revisions and feature requests are support tickets marked with this area (saved on tickets: don't rename it), so they list here and in Support. */
 const CRM_AREA = "CRM";
 
 /** The parts of a CRM a revision can be about. */
@@ -45,6 +46,14 @@ function useCrmComplete(): boolean {
   return useLaunchedCrms().some((b) => b.completed);
 }
 
+/** Whether the $800 Care plan applies: an older client's CRM. One built from a Blueprint has its Care plan quoted there. */
+function useSetCarePrice(): boolean {
+  const { tiers } = useCrmTiers();
+  const requests = usePortalCrmRequests().data ?? [];
+  const fromBlueprint = (b: ProjectOut) => requests.some((r) => r.projectId === b.id && pricedInBlueprint(r.package));
+  return !useLaunchedCrms().every(fromBlueprint) && tiers;
+}
+
 // ----------------------------------------------------------------------------------- Marking the build complete
 
 /**
@@ -75,10 +84,10 @@ function CompletionCard({ build: b }: { build: ProjectOut }) {
   return (
     <section className="crm-complete">
       <div className="crm-complete__copy">
-        <span className="crm-block__kicker">Your CRM is live</span>
+        <span className="crm-block__kicker">Your system is live</span>
         <h2 className="crm-complete__title">Mark {b.package} complete</h2>
         <p className="crm-complete__text">
-          Your CRM is launched. Once you’ve tested it and it works the way we agreed, mark it complete. When you and your GoCWGL
+          Your system is launched. Once you’ve tested it and it works the way we agreed, mark it complete. When you and your GoCWGL
           team have both marked it, the build is finished: changes to what’s built are then revisions (unlimited with the Care
           plan), and anything new is a new feature, from {formatCents(CRM_FEATURE_FROM_CENTS)}.
         </p>
@@ -102,7 +111,7 @@ function CompletionCard({ build: b }: { build: ProjectOut }) {
       </div>
       {confirming && (
         <ConfirmDialog
-          title="Mark your CRM complete?"
+          title="Mark your system complete?"
           confirmLabel="Yes, it’s complete"
           icon="check"
           pending={complete.isPending}
@@ -112,7 +121,7 @@ function CompletionCard({ build: b }: { build: ProjectOut }) {
             complete.mutate(b.id, {
               onSuccess: () => {
                 setConfirming(false);
-                update({ toast: "Thanks! You’ve marked your CRM complete." });
+                update({ toast: "Thanks! You’ve marked your system complete." });
               },
             })
           }
@@ -222,7 +231,7 @@ const details = (parts: Array<[string, string]>) =>
 
 /** Revisions: changes to what's already in the client's CRM, unlimited with the Care plan. */
 export function CrmRevisions() {
-  const { tiers } = useCrmTiers();
+  const tiers = useSetCarePrice();
   const { readOnly, update } = usePortal();
   const create = useCreatePortalTicket();
   const [form, setForm] = useState({ title: "", part: CRM_PARTS[0], now: "", want: "", links: "", priority: "Medium" });
@@ -245,7 +254,7 @@ export function CrmRevisions() {
         title: form.title.trim(),
         priority: form.priority as (typeof PRIORITIES)[number]["value"],
         description: details([
-          ["Part of the CRM", form.part],
+          ["Part of the system", form.part],
           ["What it does now", form.now],
           ["What it should do", form.want],
           ["Links or screenshots", form.links],
@@ -265,7 +274,7 @@ export function CrmRevisions() {
       <CrmCompletionCards />
       <Explainer
         kicker="Revisions"
-        title="Change something that’s already in your CRM"
+        title="Change something that’s already in your system"
         lead="A revision adjusts what we built: wording, fields, layout, steps or timing. It doesn’t add something new; for that, use New features."
         examples={[
           "Rename a pipeline stage or add a field to contacts",
@@ -274,7 +283,7 @@ export function CrmRevisions() {
           "Fix something that doesn’t work the way we agreed",
         ]}
         needs={[
-          "Which part of the CRM it’s about",
+          "Which part of the system it’s about",
           "What it does now",
           "What it should do instead",
           "A screenshot or link, if you have one",
@@ -297,7 +306,7 @@ export function CrmRevisions() {
             <span className="text-small">
               {tiers
                 ? `Your first year after launch is free. After that, it’s ${formatCents(CRM_CARE_PLAN.priceCents)} a year, and revisions stay unlimited while it’s active.`
-                : `${CRM_BUILD_OFFER.care} Revisions stay unlimited while it’s active.`}
+                : `${BLUEPRINT_CARE} Revisions stay unlimited while it’s active.`}
             </span>
           </>
         }
@@ -310,7 +319,7 @@ export function CrmRevisions() {
             <Field label="Short summary" htmlFor="rv-title">
               <Input id="rv-title" value={form.title} placeholder="e.g. Add a “Lost reason” field to deals" onChange={(e) => set({ title: e.target.value })} />
             </Field>
-            <Field label="Which part of your CRM?" htmlFor="rv-part">
+            <Field label="Which part of your system?" htmlFor="rv-part">
               <Select id="rv-part" value={form.part} options={CRM_PARTS} onChange={(e) => set({ part: e.target.value })} />
             </Field>
             <Field label="What it does now" htmlFor="rv-now">
@@ -396,8 +405,8 @@ export function CrmFeatures() {
       <CrmCompletionCards />
       <Explainer
         kicker="New features"
-        title="Add something your CRM doesn’t do yet"
-        lead="A new feature is new code: a menu, record type, integration, report or automation that isn’t in your CRM today. Tell us what you need and we’ll quote it before any work starts."
+        title="Add something your system doesn’t do yet"
+        lead="A new feature is new code: a menu, record type, integration, report or automation that isn’t in your system today. Tell us what you need and we’ll quote it before any work starts."
         examples={[
           "A new menu, such as Jobs, Properties or Orders",
           "Connect your accounting, payments or another tool",
@@ -424,8 +433,8 @@ export function CrmFeatures() {
             <span className={`crm-after__status${complete ? " is-done" : ""}`}>
               <Icon name={complete ? "check" : "clock"} size={13} strokeWidth={2.6} />
               {complete
-                ? `Your CRM is complete: features start at ${from}.`
-                : `Feature pricing from ${from} starts once you and GoCWGL both mark your CRM complete.`}
+                ? `Your system is complete: features start at ${from}.`
+                : `Feature pricing from ${from} starts once you and GoCWGL both mark your system complete.`}
             </span>
           </>
         }

@@ -35,11 +35,11 @@ export const BONUS_STATUS: Record<BonusStatus, { label: string; tone: Tone }> = 
 export const crmPayments = (r: { crmPaymentsPaid: number; crmPaymentsTotal: number }) =>
   r.crmPaymentsTotal > 1 ? `${r.crmPaymentsPaid} of ${r.crmPaymentsTotal} payments` : "";
 
-/** Where a referred client's CRM bonus is, as the referrer reads it: in progress until they've fully paid, then claimed, then paid. */
+/** Where a referred client's build bonus is, as the referrer reads it: in progress until they've fully paid, then claimed, then paid. */
 export function crmBonusState(r: { bonusStatus: BonusStatus; claimedAt: string | null; crm: CrmProgress }): { key: "none" | "progress" | "earned" | "claimed" | "paid"; label: string; tone: Tone } {
   if (r.bonusStatus === "paid") return { key: "paid", label: "Bonus paid", tone: "green" };
   if (r.bonusStatus === "earned") return r.claimedAt ? { key: "claimed", label: "Claimed", tone: "cyan" } : { key: "earned", label: "Ready to claim", tone: "amber" };
-  return r.crm === "none" ? { key: "none", label: "No CRM yet", tone: "neutral" } : { key: "progress", label: "In progress", tone: "purple" };
+  return r.crm === "none" ? { key: "none", label: "No build yet", tone: "neutral" } : { key: "progress", label: "In progress", tone: "purple" };
 }
 
 /** Where a referred client's VA bonus is: earned at 30 days of 8+ hours by their hourly VAs, then claimed, then paid. */

@@ -52,7 +52,7 @@ export function ReferredByCard() {
     add.mutate(code.trim(), {
       onSuccess: (s) => {
         setCode("");
-        notify(`Thanks! ${s.referrer?.name || "Your referrer"} will get their bonus once you go ahead with a CRM build.`);
+        notify(`Thanks! ${s.referrer?.name || "Your referrer"} will get their bonus once you’ve fully paid for a System Blueprint build.`);
       },
     });
   };

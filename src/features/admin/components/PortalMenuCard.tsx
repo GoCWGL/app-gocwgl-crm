@@ -11,14 +11,14 @@ import { useAdmin } from "../state/AdminContext";
 
 type PackageKey = "showCrmPackages" | "showFunnelPackages" | "showVaPackages";
 
-/** `fallback`: whether it shows before the team has set it (CRM and VA do; Funnel doesn't). */
+/** `fallback`: whether it shows before the team has set it (System Blueprint and VA do; Funnel doesn't). */
 const PACKAGES: Array<{ key: PackageKey; label: string; menu: string; on: string; off: string; fallback: boolean }> = [
   {
     key: "showCrmPackages",
-    label: "CRM service",
-    menu: "The CRM menu",
-    on: "They see the CRM menu with Request CRM, the packages and prices. On when they signed up for a Custom CRM.",
-    off: "Hidden: no CRM menu and no new CRM builds; CRM builds or requests they already have still show. Off when they signed up for a VA.",
+    label: "System Blueprint",
+    menu: "The System Blueprint menu",
+    on: "They see the System Blueprint menu with Request Blueprint and its price. On when they applied for a Blueprint.",
+    off: "Hidden: no System Blueprint menu and no new Blueprint requests; builds or requests they already have still show. Off when they signed up for a VA.",
     fallback: true,
   },
   {
@@ -34,12 +34,12 @@ const PACKAGES: Array<{ key: PackageKey; label: string; menu: string; on: string
     label: "VA service",
     menu: "The VA menu",
     on: "They see the VA menu with Request VA and can ask GoCWGL for a VA. On when they signed up for a VA.",
-    off: "Hidden: no VA menu and no VA requests; requests they already sent and their VA team still show. Off when they signed up for a Custom CRM.",
+    off: "Hidden: no VA menu and no VA requests; requests they already sent and their VA team still show. Off when they applied for a Blueprint.",
     fallback: true,
   },
 ];
 
-/** Per-client switches for their portal: the CRM menu, the Funnel menu, the VA menu and Beta tester. Sign-up sets CRM and VA from what the client picked. Each asks to confirm. */
+/** Per-client switches for their portal: the System Blueprint menu, the Funnel menu, the VA menu and Beta tester. Sign-up sets CRM and VA from what the client picked. Each asks to confirm. */
 export function PortalMenuCard({ contact: c }: { contact: ContactOut }) {
   const { update } = useAdmin();
   const canWrite = canWriteCrm(useMe().data);

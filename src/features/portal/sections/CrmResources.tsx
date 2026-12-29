@@ -21,7 +21,7 @@ function formatDay(iso: string | null | undefined): string {
 const openLink = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
 
 // ------------------------------------------------------------------ My Sessions › My Recordings
-/** Client portal › CRM › My Sessions › My Recordings: links to their recorded sessions with GoCWGL. */
+/** Client portal › System Blueprint › My Sessions › My Recordings: links to their recorded sessions with GoCWGL. */
 export function RecordingsSection() {
   const query = useMyRecordings();
   const recordings = query.data ?? [];
@@ -56,7 +56,7 @@ export function RecordingsSection() {
 // ------------------------------------------------------------------ My Sessions › My Appointments
 type Period = "upcoming" | "past";
 
-/** Client portal › CRM › My Sessions › My Appointments: calls they booked with GoCWGL. */
+/** Client portal › System Blueprint › My Sessions › My Appointments: calls they booked with GoCWGL. */
 export function AppointmentsSection() {
   const query = useMyAppointments();
   const all = query.data ?? [];
@@ -121,7 +121,7 @@ export function AppointmentsSection() {
 }
 
 // ------------------------------------------------------------------ Updates & Resources › Announcements
-/** Client portal › CRM › Updates & Resources › Announcements: what the GoCWGL team publishes. */
+/** Client portal › System Blueprint › Updates & Resources › Announcements: what the GoCWGL team publishes. */
 export function AnnouncementsSection() {
   const query = useMyAnnouncements();
   const items = query.data ?? [];
@@ -151,7 +151,7 @@ export function AnnouncementsSection() {
 }
 
 // ------------------------------------------------------------------ Updates & Resources › My Documents
-/** Client portal › CRM › Updates & Resources › My Documents: files the client and the GoCWGL team share. */
+/** Client portal › System Blueprint › Updates & Resources › My Documents: files the client and the GoCWGL team share. */
 export function DocumentsSection() {
   const { readOnly, update } = usePortal();
   const query = useAssets();
@@ -190,7 +190,7 @@ export function DocumentsSection() {
     <div className="page-stack">
       {!readOnly && (
         <div className="hub-bar">
-          <span className="text-small">Share logos, spreadsheets or anything else GoCWGL needs for your CRM.</span>
+          <span className="text-small">Share logos, spreadsheets or anything else GoCWGL needs for your system.</span>
           <input ref={input} type="file" hidden onChange={pick} />
           <Button size="sm" onClick={() => input.current?.click()} disabled={upload.isPending}>
             <Icon name="upload" size={14} /> {upload.isPending ? "Uploading…" : "Upload a file"}
@@ -230,7 +230,7 @@ export function DocumentsSection() {
 }
 
 // ------------------------------------------------------------------ Updates & Resources › My Forms
-/** Client portal › CRM › Updates & Resources › My Forms: forms to fill in, and the answers they sent. */
+/** Client portal › System Blueprint › Updates & Resources › My Forms: forms to fill in, and the answers they sent. */
 export function FormsSection() {
   const query = useMyForms();
   const shared = query.data?.shared ?? [];
