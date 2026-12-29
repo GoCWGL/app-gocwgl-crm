@@ -2,6 +2,7 @@
 
 import { useEffect, type ComponentType } from "react";
 import { AppShell, PageHeader } from "@/components/layout";
+import { lazySection, usePreloadSections } from "@/components/layout/lazySections";
 import { Button, TabBar, Toast } from "@/components/ui";
 import { ADMIN_ONLY_TABS, ADMIN_PAGES, CONTACT_VIEWS, SUPER_ADMIN_TABS, TAB_GROUPS, TAB_MENU, type AdminTab } from "@/data/admin";
 import { RequireStaff } from "@/utils/auth/guards";
@@ -15,90 +16,61 @@ import { AddClientModal } from "./modals/AddClientModal";
 import { EditContactDrawer } from "./modals/EditContactDrawer";
 import { VaProfileDrawer } from "./modals/VaProfileDrawer";
 import { ViewAsClient } from "./modals/ViewAsClient";
-import { AffiliatesSection, ReferralBonusSection } from "./sections/affiliates/AffiliatesSection";
-import { AutomationSection } from "./sections/automation/AutomationSection";
-import { BugsSection } from "./sections/bugs/BugsSection";
-import { ClientFeedbackSection } from "./sections/engagement/ClientFeedbackSection";
-import { AnnouncementsSection } from "./sections/engagement/AnnouncementsSection";
-import { FeedbackSection } from "./sections/engagement/FeedbackSection";
-import { StatusSection } from "./sections/engagement/StatusSection";
-import { SupportSection } from "./sections/engagement/SupportSection";
-import { JobPostingsSection } from "./sections/jobs/JobPostingsSection";
-import { CapTableSection } from "./sections/shareholders/CapTableSection";
-import { DataRoomSection } from "./sections/shareholders/DataRoomSection";
-import { DirectorySection } from "./sections/shareholders/DirectorySection";
-import { DistributionsSection } from "./sections/shareholders/DistributionsSection";
-import { InvestorOverviewSection } from "./sections/shareholders/InvestorOverviewSection";
-import { InvestorUpdatesSection } from "./sections/shareholders/InvestorUpdatesSection";
-import { SopsSection } from "./sections/sops/SopsSection";
-import { TrainingsSection } from "./sections/trainings/TrainingsSection";
-import { ClientStatusSection } from "./sections/engagement/ClientStatusSection";
-import { CalendarSection } from "./sections/calendar/CalendarSection";
-import { ClientsSection } from "./sections/contacts/ClientsSection";
-import { LeadsSection } from "./sections/contacts/LeadsSection";
-import { TagsSection } from "./sections/contacts/TagsSection";
-import { VasSection } from "./sections/vas/VasSection";
-import { DashboardSection } from "./sections/dashboard/DashboardSection";
-import { EmailSection } from "./sections/email/EmailSection";
-import { FormsSection } from "./sections/forms/FormsSection";
-import { MediaSection } from "./sections/media/MediaSection";
-import { BillingOverviewSection } from "./sections/payments/BillingOverviewSection";
-import { ExpensesSection } from "./sections/payments/ExpensesSection";
-import { PaymentsSection } from "./sections/payments/PaymentsSection";
-import { ProductsSection } from "./sections/payments/ProductsSection";
 import { NewBuildModal } from "./sections/progress/NewBuildModal";
-import { ProgressSection } from "./sections/progress/ProgressSection";
-import { ReportingSection } from "./sections/reporting/ReportingSection";
-import { SettingsSection } from "./sections/settings/SettingsSection";
-import { SurveysSection } from "./sections/surveys/SurveysSection";
 import { AdminProvider, useAdmin } from "./state/AdminContext";
 
-// Training and SOPs are one page each in the VAs menu and one in the Clients menu.
-const VaTrainingsSection = () => <TrainingsSection audience="va" />;
-const ClientTrainingsSection = () => <TrainingsSection audience="client" />;
-const VaSopsSection = () => <SopsSection audience="va" />;
-const ClientSopsSection = () => <SopsSection audience="client" />;
-
-const SECTIONS: Record<AdminTab, ComponentType> = {
-  dashboard: DashboardSection,
-  leads: LeadsSection,
-  clients: ClientsSection,
-  vas: VasSection,
-  tags: TagsSection,
-  calendar: CalendarSection,
-  bonuses: ReferralBonusSection,
-  billingOverview: BillingOverviewSection,
-  payments: PaymentsSection,
-  expenses: ExpensesSection,
-  products: ProductsSection,
-  affiliates: AffiliatesSection,
-  investorOverview: InvestorOverviewSection,
-  shareholders: DirectorySection,
-  capTable: CapTableSection,
-  distributions: DistributionsSection,
-  investorUpdates: InvestorUpdatesSection,
-  dataRoom: DataRoomSection,
-  progress: CrmBuildsSection,
-  media: MediaSection,
-  email: EmailSection,
-  forms: FormsSection,
-  surveys: SurveysSection,
-  automation: AutomationSection,
-  reporting: ReportingSection,
-  bugs: BugsSection,
-  status: StatusSection,
-  training: VaTrainingsSection,
-  sops: VaSopsSection,
-  clientStatus: ClientStatusSection,
-  clientTraining: ClientTrainingsSection,
-  clientSops: ClientSopsSection,
-  announcements: AnnouncementsSection,
-  support: SupportSection,
-  feedback: FeedbackSection,
-  clientFeedback: ClientFeedbackSection,
-  jobs: JobPostingsSection,
-  settings: SettingsSection,
+// Each page downloads when it's opened. Training and SOPs are one page each in the VAs menu and one in the Clients menu.
+const LOADERS: Record<AdminTab, () => Promise<ComponentType>> = {
+  dashboard: () => import("./sections/dashboard/DashboardSection").then((m) => m.DashboardSection),
+  leads: () => import("./sections/contacts/LeadsSection").then((m) => m.LeadsSection),
+  clients: () => import("./sections/contacts/ClientsSection").then((m) => m.ClientsSection),
+  vas: () => import("./sections/vas/VasSection").then((m) => m.VasSection),
+  tags: () => import("./sections/contacts/TagsSection").then((m) => m.TagsSection),
+  calendar: () => import("./sections/calendar/CalendarSection").then((m) => m.CalendarSection),
+  bonuses: () => import("./sections/affiliates/AffiliatesSection").then((m) => m.ReferralBonusSection),
+  billingOverview: () => import("./sections/payments/BillingOverviewSection").then((m) => m.BillingOverviewSection),
+  payments: () => import("./sections/payments/PaymentsSection").then((m) => m.PaymentsSection),
+  expenses: () => import("./sections/payments/ExpensesSection").then((m) => m.ExpensesSection),
+  products: () => import("./sections/payments/ProductsSection").then((m) => m.ProductsSection),
+  affiliates: () => import("./sections/affiliates/AffiliatesSection").then((m) => m.AffiliatesSection),
+  investorOverview: () => import("./sections/shareholders/InvestorOverviewSection").then((m) => m.InvestorOverviewSection),
+  shareholders: () => import("./sections/shareholders/DirectorySection").then((m) => m.DirectorySection),
+  capTable: () => import("./sections/shareholders/CapTableSection").then((m) => m.CapTableSection),
+  distributions: () => import("./sections/shareholders/DistributionsSection").then((m) => m.DistributionsSection),
+  investorUpdates: () => import("./sections/shareholders/InvestorUpdatesSection").then((m) => m.InvestorUpdatesSection),
+  dataRoom: () => import("./sections/shareholders/DataRoomSection").then((m) => m.DataRoomSection),
+  progress: () => import("./sections/progress/ProgressSection").then((m) => m.ProgressSection),
+  media: () => import("./sections/media/MediaSection").then((m) => m.MediaSection),
+  email: () => import("./sections/email/EmailSection").then((m) => m.EmailSection),
+  forms: () => import("./sections/forms/FormsSection").then((m) => m.FormsSection),
+  surveys: () => import("./sections/surveys/SurveysSection").then((m) => m.SurveysSection),
+  automation: () => import("./sections/automation/AutomationSection").then((m) => m.AutomationSection),
+  reporting: () => import("./sections/reporting/ReportingSection").then((m) => m.ReportingSection),
+  bugs: () => import("./sections/bugs/BugsSection").then((m) => m.BugsSection),
+  status: () => import("./sections/engagement/StatusSection").then((m) => m.StatusSection),
+  training: () => import("./sections/trainings/TrainingsSection").then(({ TrainingsSection }) => function VaTrainingsSection() {
+    return <TrainingsSection audience="va" />;
+  }),
+  sops: () => import("./sections/sops/SopsSection").then(({ SopsSection }) => function VaSopsSection() {
+    return <SopsSection audience="va" />;
+  }),
+  clientStatus: () => import("./sections/engagement/ClientStatusSection").then((m) => m.ClientStatusSection),
+  clientTraining: () => import("./sections/trainings/TrainingsSection").then(({ TrainingsSection }) => function ClientTrainingsSection() {
+    return <TrainingsSection audience="client" />;
+  }),
+  clientSops: () => import("./sections/sops/SopsSection").then(({ SopsSection }) => function ClientSopsSection() {
+    return <SopsSection audience="client" />;
+  }),
+  announcements: () => import("./sections/engagement/AnnouncementsSection").then((m) => m.AnnouncementsSection),
+  support: () => import("./sections/engagement/SupportSection").then((m) => m.SupportSection),
+  feedback: () => import("./sections/engagement/FeedbackSection").then((m) => m.FeedbackSection),
+  clientFeedback: () => import("./sections/engagement/ClientFeedbackSection").then((m) => m.ClientFeedbackSection),
+  jobs: () => import("./sections/jobs/JobPostingsSection").then((m) => m.JobPostingsSection),
+  settings: () => import("./sections/settings/SettingsSection").then((m) => m.SettingsSection),
 };
+
+const SECTIONS = Object.fromEntries(Object.entries(LOADERS).map(([tab, load]) => [tab, lazySection(load)])) as Record<AdminTab, ComponentType>;
+const ALL_LOADERS = Object.values(LOADERS);
 
 /** Admin CRM: sidebar navigation, one section at a time, plus shared modals. */
 export function AdminApp() {
@@ -133,6 +105,7 @@ function AdminLayout() {
     window.scrollTo(0, 0);
   }, [tab, view]);
   useSectionChangeSweep(`${tab}:${view}`);
+  usePreloadSections(ALL_LOADERS);
 
   const page = tab === "clients" ? CONTACT_VIEWS[contactView] : ADMIN_PAGES[tab];
   const Section = SECTIONS[tab];
@@ -191,9 +164,4 @@ function GroupTabs() {
     .map((t) => ({ value: t.tab, label: t.label, hint: t.hint, icon: t.icon, tone: t.tone }));
   if (options.length < 2) return null;
   return <TabBar label={group.label} value={state.tab} onChange={(t) => goTo(t)} options={options} />;
-}
-
-/** Blueprint Requests › Build progress: builds and Blueprint requests. */
-function CrmBuildsSection() {
-  return <ProgressSection />;
 }

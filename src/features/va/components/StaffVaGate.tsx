@@ -81,11 +81,17 @@ function OpenFirstVa({ tab }: { tab: string | null }) {
 /** The bar staff see at the top of the VA portal: whose portal this is, a VA switcher, and what they can do. */
 export function StaffVaBar() {
   const { user, viewAsVaId } = useSession();
+  // Checked before the bar loads anything: VAs may not list VAs.
+  if (!user?.isStaff || !viewAsVaId) return null;
+  return <VaBar viewAsVaId={viewAsVaId} />;
+}
+
+function VaBar({ viewAsVaId }: { viewAsVaId: string }) {
+  const { user } = useSession();
   const router = useRouter();
   const tab = useSearchParams()?.get("tab") ?? null;
   const vas = useVas();
   const va = useVa();
-  if (!user?.isStaff || !viewAsVaId) return null;
   const list = vas.data?.vas ?? [];
   const current = list.find((v) => v.id === viewAsVaId);
   const canAct = isStaffAdmin(user);

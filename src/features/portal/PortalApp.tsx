@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { AppShell, PageHeader } from "@/components/layout";
+import { lazySection, usePreloadSections } from "@/components/layout/lazySections";
 import { Button, Toast } from "@/components/ui";
 import { HIDDEN_PORTAL_TABS, PORTAL_GROUP_OF, PORTAL_PAGES, VA_ONLY_TABS, type PortalTab } from "@/data/portal";
 import { useHasTraining, useHasVaWork, useVaTools } from "./lib/vaAccess";
@@ -16,22 +17,7 @@ import { useSectionChangeSweep } from "@/utils/navigation";
 import { EmbedCodeDialog } from "./components/EmbedCodeDialog";
 import { PortalSidebar } from "./components/PortalSidebar";
 import { TodoDrawer } from "./components/TodoDrawer";
-import { AccountSection } from "./sections/AccountSection";
-import { AgreementSection } from "./sections/AgreementSection";
-import { AffiliateSection } from "./sections/AffiliateSection";
-import { AttendanceSection } from "./sections/AttendanceSection";
-import { VaAssetsSection } from "./sections/VaAssetsSection";
-import { BuildSection } from "./sections/BuildSection";
 import { CrmSection, useCrmKnown, useHasCrm } from "./sections/CrmSection";
-import { AnnouncementsSection, AppointmentsSection, DocumentsSection, FormsSection, RecordingsSection } from "./sections/CrmResources";
-import { DashboardSection } from "./sections/DashboardSection";
-import { InvoicesSection } from "./sections/InvoicesSection";
-import { ClientSopsSection, ClientTrainingSection } from "./sections/LearnSections";
-import { RatingsSection } from "./sections/RatingsSection";
-import { SupportSection } from "./sections/SupportSection";
-import { TeamSection } from "./sections/TeamSection";
-import { VaTeamSection } from "./sections/VaTeamSection";
-import { WorkJournalSection } from "./sections/WorkJournalSection";
 import { useWorkTabs, WorkSection } from "./sections/WorkSection";
 import { PageGuide, PageGuideButton } from "./components/PageGuide";
 import { BetaTesterBanner } from "./components/BetaTesterBanner";
@@ -41,30 +27,36 @@ import { PortalProvider, usePortal } from "./state/PortalContext";
 /** CRM menu pages that aren't the CRM page itself. */
 const CRM_ONLY_TABS = new Set<PortalTab>(["recordings", "appointments", "announcements", "documents", "forms"]);
 
-const SECTIONS: Record<PortalTab, ComponentType> = {
-  dashboard: DashboardSection,
-  crm: CrmSection,
-  attendance: AttendanceSection,
-  assets: VaAssetsSection,
-  journal: WorkJournalSection,
-  team: TeamSection,
-  agreement: AgreementSection,
-  vateam: VaTeamSection,
-  projects: WorkSection,
-  ratings: RatingsSection,
-  build: BuildSection,
-  support: SupportSection,
-  billing: InvoicesSection,
-  training: ClientTrainingSection,
-  sops: ClientSopsSection,
-  affiliate: AffiliateSection,
-  account: AccountSection,
-  recordings: RecordingsSection,
-  appointments: AppointmentsSection,
-  announcements: AnnouncementsSection,
-  documents: DocumentsSection,
-  forms: FormsSection,
+// Each page downloads when it's opened (the sidebar already needs the CRM and work pages).
+const LOADERS: Record<Exclude<PortalTab, "crm" | "projects">, () => Promise<ComponentType>> = {
+  dashboard: () => import("./sections/DashboardSection").then((m) => m.DashboardSection),
+  attendance: () => import("./sections/AttendanceSection").then((m) => m.AttendanceSection),
+  assets: () => import("./sections/VaAssetsSection").then((m) => m.VaAssetsSection),
+  journal: () => import("./sections/WorkJournalSection").then((m) => m.WorkJournalSection),
+  team: () => import("./sections/TeamSection").then((m) => m.TeamSection),
+  agreement: () => import("./sections/AgreementSection").then((m) => m.AgreementSection),
+  vateam: () => import("./sections/VaTeamSection").then((m) => m.VaTeamSection),
+  ratings: () => import("./sections/RatingsSection").then((m) => m.RatingsSection),
+  build: () => import("./sections/BuildSection").then((m) => m.BuildSection),
+  support: () => import("./sections/SupportSection").then((m) => m.SupportSection),
+  billing: () => import("./sections/InvoicesSection").then((m) => m.InvoicesSection),
+  training: () => import("./sections/LearnSections").then((m) => m.ClientTrainingSection),
+  sops: () => import("./sections/LearnSections").then((m) => m.ClientSopsSection),
+  affiliate: () => import("./sections/AffiliateSection").then((m) => m.AffiliateSection),
+  account: () => import("./sections/AccountSection").then((m) => m.AccountSection),
+  recordings: () => import("./sections/CrmResources").then((m) => m.RecordingsSection),
+  appointments: () => import("./sections/CrmResources").then((m) => m.AppointmentsSection),
+  announcements: () => import("./sections/CrmResources").then((m) => m.AnnouncementsSection),
+  documents: () => import("./sections/CrmResources").then((m) => m.DocumentsSection),
+  forms: () => import("./sections/CrmResources").then((m) => m.FormsSection),
 };
+
+const SECTIONS: Record<PortalTab, ComponentType> = {
+  ...(Object.fromEntries(Object.entries(LOADERS).map(([tab, load]) => [tab, lazySection(load)])) as Record<keyof typeof LOADERS, ComponentType>),
+  crm: CrmSection,
+  projects: WorkSection,
+};
+const ALL_LOADERS = Object.values(LOADERS);
 
 /** Client portal: one page with a sidebar, switching sections in place. */
 export function PortalApp() {
@@ -178,6 +170,7 @@ function PortalLayout() {
     window.scrollTo(0, 0);
   }, [state.tab]);
   useSectionChangeSweep(state.tab);
+  usePreloadSections(ALL_LOADERS);
 
   const tab = locked ? "dashboard" : state.tab;
   // "What's this page for?": open on the page it was opened on, closed again on any other page.

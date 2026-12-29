@@ -17,9 +17,15 @@ const label = (c: { company: string; name: string; email: string }) => c.company
  */
 export function StaffClientBar() {
   const { user, embedded, viewAsClientId } = useSession();
+  // Checked before the bar loads anything: clients may not list contacts.
+  if (!user?.isStaff || embedded || !viewAsClientId) return null;
+  return <ClientBar viewAsClientId={viewAsClientId} />;
+}
+
+function ClientBar({ viewAsClientId }: { viewAsClientId: string }) {
   const { state, readOnly } = usePortal();
   const router = useRouter();
-  const current = useContact(viewAsClientId ?? "").data;
+  const current = useContact(viewAsClientId).data;
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [debounced, setDebounced] = useState("");
@@ -42,7 +48,6 @@ export function StaffClientBar() {
   }, [open]);
 
   const results = useContactsPage({ q: debounced, limit: 8 });
-  if (!user?.isStaff || embedded || !viewAsClientId) return null;
 
   const pick = (id: string) => {
     setOpen(false);
