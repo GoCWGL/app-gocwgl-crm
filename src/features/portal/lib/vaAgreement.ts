@@ -3,12 +3,12 @@ import type { VaRequestIn, VaRequestOut } from "@/utils/api/models";
 /**
  * The VA agreement a client accepts before requesting a VA: a monthly maintenance fee by hours a week (an open
  * project has none: GoCWGL quotes its payment), plus a training fee of $1 for each hour the VA works during the first
- * 6 months after the match. That $1 comes out of the VA's rate (their invoice takes it off), so the client's total for
+ * 3 months after the match. That $1 comes out of the VA's rate (their invoice takes it off), so the client's total for
  * the hours stays the same. The server keeps the same numbers and records when they accepted and the fees.
  */
 export const VA_MAINTENANCE_FEE_DOLLARS: Record<10 | 20 | 40, number> = { 10: 25, 20: 45, 40: 75 };
 export const VA_TRAINING_FEE_DOLLARS_PER_HOUR = 1;
-export const VA_TRAINING_MONTHS = 6;
+export const VA_TRAINING_MONTHS = 3;
 
 /** "$75 a month", or an open project's (none: GoCWGL quotes the project's payment). */
 export function maintenanceFeeLabel(hours: number | null | undefined): string {
@@ -16,7 +16,7 @@ export function maintenanceFeeLabel(hours: number | null | undefined): string {
   return fee ? `$${fee} a month` : "No maintenance fee";
 }
 
-/** The short form of the training fee: "+ $1/hr of VA time for the first 6 months". */
+/** The short form of the training fee: "+ $1/hr of VA time for the first 3 months". */
 export const TRAINING_FEE_SHORT = `+ $${VA_TRAINING_FEE_DOLLARS_PER_HOUR}/hr of VA time for the first ${VA_TRAINING_MONTHS} months`;
 
 const dayLabel = (iso: string) =>
@@ -35,7 +35,7 @@ export function trainingFeeLabel(hourlyCents: number | null | undefined, endsOn:
     : `${rate} training fee ended ${dayLabel(endsOn)}`;
 }
 
-/** The training fee still applies (a matched VA inside the first 6 months). */
+/** The training fee still applies (a matched VA inside the first 3 months). */
 export const trainingFeeActive = (hourlyCents: number | null | undefined, endsOn: string | null | undefined) =>
   !!hourlyCents && !!endsOn && new Date(`${endsOn}T12:00:00Z`).getTime() > Date.now();
 

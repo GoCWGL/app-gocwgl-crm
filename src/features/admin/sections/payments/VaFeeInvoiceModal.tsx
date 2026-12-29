@@ -6,6 +6,7 @@ import { PAYMENT_METHODS, isPayUrl, paymentMethodLabel, type PaymentMethod } fro
 import { hoursLabel } from "@/features/va/sections/invoices/shared";
 import type { VaHoursRow } from "@/utils/api/models";
 import { addDaysIso, formatLong, todayIso } from "@/utils/format/dates";
+import { VA_TRAINING_MONTHS } from "@/features/portal/lib/vaAgreement";
 import { formatCentsExact } from "@/utils/format/money";
 import { useCreateInvoice, usePaymentOptions } from "@/utils/hooks/useBilling";
 import { useAllContacts } from "@/utils/hooks/useContacts";
@@ -38,7 +39,7 @@ function itemsFor(picks: VaPick[], month: string) {
     ...(row.trainingFeeCents
       ? [
           {
-            description: `VA training fee (first 6 months) · ${row.va.name} · ${hoursLabel(row.trainingSeconds)} × ${formatCentsExact(row.trainingRateCents)}/hr · ${m}`,
+            description: `VA training fee (first ${VA_TRAINING_MONTHS} months) · ${row.va.name} · ${hoursLabel(row.trainingSeconds)} × ${formatCentsExact(row.trainingRateCents)}/hr · ${m}`,
             quantity: 1,
             unitPriceCents: row.trainingFeeCents,
           },
@@ -49,7 +50,7 @@ function itemsFor(picks: VaPick[], month: string) {
 
 /**
  * Finance › Billing & invoices › VA hours › Create invoice: GoCWGL's monthly invoice to one client, filled in from that
- * month's VA hours (each VA's maintenance fee and the training fee on their first-6-months hours). The admin attaches
+ * month's VA hours (each VA's maintenance fee and the training fee on their first-3-months hours). The admin attaches
  * the payment method and link (a saved payment link, or a new Wise link made for this amount), then sends it or saves
  * a draft. Nothing is sent automatically.
  */
@@ -83,7 +84,7 @@ export function VaFeeInvoiceModal({
   const [error, setError] = useState("");
   const m = monthLabel(month);
   const [note, setNote] = useState(
-    `Maintenance fee for ${m}. The training fee covers your VA's hours in their first 6 months with you; the same amount was taken off your VA's invoices, so your total for those hours doesn't change.`,
+    `Maintenance fee for ${m}. The training fee covers your VA's hours in their first ${VA_TRAINING_MONTHS} months with you; the same amount was taken off your VA's invoices, so your total for those hours doesn't change.`,
   );
 
   const picked = picks.filter((x) => x.on);
@@ -150,7 +151,7 @@ export function VaFeeInvoiceModal({
       titleId="va-fee-invoice"
       kicker="MAINTENANCE FEE INVOICE"
       title={title ?? client?.name ?? "Maintenance fee"}
-      subtitle={`For ${m}: each VA's maintenance fee, plus the training fee on their hours in the first 6 months.`}
+      subtitle={`For ${m}: each VA's maintenance fee, plus the training fee on their hours in the first ${VA_TRAINING_MONTHS} months.`}
       footer={
         <>
           <span className="u-spacer" />
@@ -183,7 +184,7 @@ export function VaFeeInvoiceModal({
                 <b>The VA’s work</b> is their billable hours × their hourly rate. The client pays this to the VA directly.
               </li>
               <li>
-                <b>Training fee:</b> for the VA’s first 6 months with the client, $1.00 of every billable hour is taken off the VA’s invoice and billed
+                <b>Training fee:</b> for the VA’s first {VA_TRAINING_MONTHS} months with the client, $1.00 of every billable hour is taken off the VA’s invoice and billed
                 by GoCWGL instead. The client pays the same in total.
               </li>
               <li>
@@ -215,7 +216,7 @@ export function VaFeeInvoiceModal({
           <div className="vfi-ledger vfi-ledger--summary">
             <span className="vfi-ledger__title">Summary · {picked.length} VA{picked.length === 1 ? "" : "s"}</span>
             <Line label="Maintenance fees" value={total - training} />
-            <Line label="Training fees (first 6 months)" value={training} />
+            <Line label={`Training fees (first ${VA_TRAINING_MONTHS} months)`} value={training} />
             <Line label="GoCWGL invoice total" value={total} strong />
             <span className="vfi-ledger__rule" />
             <Line label={`Paid by the client to the VA${picked.length === 1 ? "" : "s"} directly`} note={`${formatCentsExact(vaHours)} − ${formatCentsExact(training)} training fee`} value={vaHours - training} muted />
@@ -378,8 +379,8 @@ function Line({
 /** Why there's no training fee for a VA this month. */
 function noTrainingReason(row: VaHoursRow): string {
   if (row.trainingRateCents == null) return "Not applicable to this VA.";
-  if (row.trainingEndsOn && new Date(`${row.trainingEndsOn}T00:00:00Z`) <= new Date()) return "The VA is past their first 6 months with this client.";
-  return "No billable hours in the first 6 months.";
+  if (row.trainingEndsOn && new Date(`${row.trainingEndsOn}T00:00:00Z`) <= new Date()) return `The VA is past their first ${VA_TRAINING_MONTHS} months with this client.`;
+  return `No billable hours in the first ${VA_TRAINING_MONTHS} months.`;
 }
 
 /** One VA as a short statement: A · their work, B · the training fee, C · who bills what. */
@@ -394,7 +395,7 @@ function VaMath({ row, purpose, onPurpose }: { row: VaHoursRow; purpose: string;
       <Line label="Hourly rate" value={rate} muted />
       <Line label="Amount for the hours" note={`${hoursLabel(row.billableSeconds)} × ${formatCentsExact(rate)} per hour`} value={row.valueCents} />
 
-      <span className="vfi-ledger__title">B · Training fee (first 6 months)</span>
+      <span className="vfi-ledger__title">B · Training fee (first {VA_TRAINING_MONTHS} months)</span>
       {training ? (
         <Line label="Training fee" note={`${hoursLabel(row.trainingSeconds)} × ${formatCentsExact(row.trainingRateCents)} per hour`} value={training} />
       ) : (

@@ -1,9 +1,10 @@
 import { Icon, type IconName } from "@/components/ui";
+import { VA_TRAINING_MONTHS } from "@/features/portal/lib/vaAgreement";
 import { formatCentsExact } from "@/utils/format/money";
 
 /** The training fee per hour that comes off the VA's invoices, and for how many months with each client (the API sends the same numbers). */
 export const AGREEMENT_FEE_CENTS = 100;
-export const AGREEMENT_MONTHS = 6;
+export const AGREEMENT_MONTHS = VA_TRAINING_MONTHS;
 
 /** A date-only value ("2027-05-18") as "May 18, 2027", without a time-zone shift. */
 export function formatDay(iso: string): string {

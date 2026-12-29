@@ -6,6 +6,7 @@ import { hoursLabel } from "@/features/va/sections/invoices/shared";
 import { avatarTone } from "@/lib/tones";
 import type { VaHoursClient, VaHoursRow } from "@/utils/api/models";
 import { formatLong } from "@/utils/format/dates";
+import { VA_TRAINING_MONTHS } from "@/features/portal/lib/vaAgreement";
 import { formatCentsExact } from "@/utils/format/money";
 import { useVaHours } from "@/utils/hooks/useVaInvoices";
 import { VaFeeInvoiceModal } from "./VaFeeInvoiceModal";
@@ -77,7 +78,7 @@ export function MaintenanceBillingBoard({ onMessage }: { onMessage: (message: st
       <div className="mb__stats">
         <Stat label="Clients" value={String(clients.length)} note={`${withVas} with VAs · ${clients.length - withVas} without`} />
         <Stat label="VA hours logged" value={hoursLabel(r?.totals.seconds ?? 0)} note={`${formatCentsExact(r?.totals.valueCents ?? 0)} at the VAs’ rates`} />
-        <Stat label="Training fees" value={formatCentsExact(open.reduce((n, x) => n + x.trainingFeeCents, 0))} note="$1/hr, first 6 months" />
+        <Stat label="Training fees" value={formatCentsExact(open.reduce((n, x) => n + x.trainingFeeCents, 0))} note={`$1/hr, first ${VA_TRAINING_MONTHS} months`} />
         <Stat label="To invoice" value={formatCentsExact(open.reduce((n, x) => n + x.gocwglTotalCents, 0))} note={`${open.length} invoice${open.length === 1 ? "" : "s"} to send`} accent />
       </div>
 

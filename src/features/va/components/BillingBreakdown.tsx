@@ -2,6 +2,7 @@
 
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { VA_TRAINING_MONTHS } from "@/features/portal/lib/vaAgreement";
 import { formatCentsExact } from "@/utils/format/money";
 
 /** An invoice line as the API sends it; `deduction` marks the training fee taken off. */
@@ -11,7 +12,7 @@ export type BillingTotals = {
   billableSeconds: number;
   /** Hours × rate, before anything comes off. */
   grossCents: number;
-  /** Billable time inside the first 6 months, and the training fee on it. */
+  /** Billable time inside the first 3 months, and the training fee on it. */
   trainingSeconds: number;
   trainingCents: number;
   /** The single rate when every billable entry has the same one (else null: several rates). */
@@ -22,7 +23,7 @@ export type BillingTotals = {
 
 /**
  * An invoice's calculation from its lines: the work lines (hours × rate) and the training fee line the server adds
- * for hours in the VA's first 6 months with the client (negative; GoCWGL bills it to the client instead).
+ * for hours in the VA's first 3 months with the client (negative; GoCWGL bills it to the client instead).
  */
 export function invoiceTotals(lines: InvoiceLineLike[]): BillingTotals {
   const t: BillingTotals = { billableSeconds: 0, grossCents: 0, trainingSeconds: 0, trainingCents: 0, rateCents: null, feeCents: null };
@@ -52,7 +53,7 @@ const hoursLabel = (secs: number) => {
 const dayLabel = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-/** The client's first-6-months training period, when it's still running (VA portal). */
+/** The client's first-3-months training period, when it's still running (VA portal). */
 export type TrainingPeriod = { endsOn: string; daysLeft: number; feeCents: number };
 
 type Audience = "client" | "va" | "staff";
@@ -90,7 +91,7 @@ const COPY: Record<
     title: "Billing summary",
     intro: "The same breakdown the VA and the client see.",
     rate: "the VA’s rate",
-    noFee: "Not charged (past the first 6 months, or an older match)",
+    noFee: `Not charged (past the first ${VA_TRAINING_MONTHS} months, or an older match)`,
     result: "VA’s invoice total",
     toVa: "Client pays the VA",
     toVaNote: "Directly, outside GoCWGL",
@@ -102,7 +103,7 @@ const COPY: Record<
 
 /**
  * The calculation and who's billed what on VA invoices in all three portals, as a short statement: billable hours ×
- * rate, less the first-6-months training fee, gives the VA's invoice; then who pays whom. In the VA portal `period`
+ * rate, less the first-3-months training fee, gives the VA's invoice; then who pays whom. In the VA portal `period`
  * adds how long the training fee still applies for this client. GoCWGL's monthly maintenance fee isn't part of it.
  */
 export function BillingBreakdown({ totals: t, audience, period }: { totals: BillingTotals; audience: Audience; period?: TrainingPeriod | null }) {
@@ -111,7 +112,7 @@ export function BillingBreakdown({ totals: t, audience, period }: { totals: Bill
   const rate = t.rateCents != null ? `${formatCentsExact(t.rateCents)}/hr` : c.rate;
   const fee = formatCentsExact(t.feeCents ?? period?.feeCents ?? 100);
   const feeDetail = t.trainingCents
-    ? `${hoursLabel(t.trainingSeconds)} × ${fee}/hr${period ? ` · until ${dayLabel(period.endsOn)}` : " · first 6 months with the client"}`
+    ? `${hoursLabel(t.trainingSeconds)} × ${fee}/hr${period ? ` · until ${dayLabel(period.endsOn)}` : ` · first ${VA_TRAINING_MONTHS} months with the client`}`
     : period
       ? `${fee}/hr on billable hours until ${dayLabel(period.endsOn)}`
       : c.noFee;

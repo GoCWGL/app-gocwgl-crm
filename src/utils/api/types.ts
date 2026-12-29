@@ -4774,7 +4774,7 @@ export interface paths {
         };
         /**
          * Get Va Agreement
-         * @description The VA agreement for this VA: whether they agreed, and per client the 6-month window and what they keep.
+         * @description The VA agreement for this VA: whether they agreed, and per client the 3-month window and what they keep.
          */
         get: operations["get_va_agreement_api_admin_vas__va_id__agreement_get"];
         put?: never;
@@ -5645,7 +5645,7 @@ export interface paths {
         };
         /**
          * Staff Va Invoice
-         * @description One VA invoice with its lines: hours × rate and the first-6-months training fee taken off.
+         * @description One VA invoice with its lines: hours × rate and the first-3-months training fee taken off.
          */
         get: operations["staff_va_invoice_api_admin_va_invoices__invoice_id__get"];
         put?: never;

@@ -17,7 +17,7 @@ const grossOf = (i: StaffVaInvoiceRow) => i.amountCents + (i.deductionCents ?? 0
 
 /**
  * Finance › Billing & invoices › VA invoices: every VA's sent and paid invoices to clients, with the same numbers
- * the VA and the client see: the client's total for the hours, the VA's invoice, and GoCWGL's training fee (first 6
+ * the VA and the client see: the client's total for the hours, the VA's invoice, and GoCWGL's training fee (first 3
  * months with a client), which GoCWGL bills the client with the maintenance fee.
  */
 export function VaInvoicesTable({ onMessage }: { onMessage: (message: string) => void }) {

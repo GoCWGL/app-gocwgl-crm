@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Avatar, Badge, Button, ConfirmDialog, Field, FormError, Icon, LoadState, Modal, SearchBox, Textarea } from "@/components/ui";
 import { requestHours, requestLoad } from "@/features/portal/components/VaRequestDetails";
-import { maintenanceFeeOf } from "@/features/portal/lib/vaAgreement";
+import { maintenanceFeeOf, VA_TRAINING_MONTHS } from "@/features/portal/lib/vaAgreement";
 import { avatarTone, toneClass, type Tone } from "@/lib/tones";
 import { cn } from "@/lib/utils";
 import type { VaRequestOut } from "@/utils/api/models";
@@ -247,7 +247,7 @@ function RequestCard({
         </span>
         <span title="Monthly maintenance fee">
           <Icon name="invoice" size={13} /> {maintenanceFeeOf(r).label}
-          {maintenanceFeeOf(r).hourlyCents ? " + $1/hr (6 months)" : ""}
+          {maintenanceFeeOf(r).hourlyCents ? ` + $1/hr (${VA_TRAINING_MONTHS} months)` : ""}
         </span>
         <span>
           <Icon name="globe" size={13} /> {requestHours(r)}

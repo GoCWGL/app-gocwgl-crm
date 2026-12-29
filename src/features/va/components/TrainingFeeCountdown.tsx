@@ -37,7 +37,7 @@ function useCountdownClients(clientId?: string) {
 }
 
 /**
- * VA portal › Invoices: for each new client (first 6 months), a countdown to the day GoCWGL's training fee stops being
+ * VA portal › Invoices: for each new client (first 3 months), a countdown to the day GoCWGL's training fee stops being
  * taken off the VA's invoices and they bill their full rate. Hidden when no client is in that period.
  */
 export function TrainingFeeCountdown({ clientId }: { clientId?: string }) {

@@ -27,7 +27,7 @@ type Clause = { key: string; icon: IconName; title: string; body: ReactNode };
 
 /**
  * The client's VA agreement, section by section: the monthly maintenance fee by hours, what it pays for, the
- * first-6-months training fee ($1 for each hour the VA works, taken off the VA's invoice and billed by GoCWGL with the
+ * first-3-months training fee ($1 for each hour the VA works, taken off the VA's invoice and billed by GoCWGL with the
  * fee), the VA's pay, invoices through GoCWGL.com, billing, when to pay and changing the hours. The Request a VA
  * popup and the Agreement page show the same text, laid out differently.
  */
@@ -398,7 +398,7 @@ function termsOf(va: TeamVa, requests: VaRequestOut[]) {
   };
 }
 
-/** How far through the first 6 months a VA is: 0–1, and the month it's in ("Month 2 of 6"). */
+/** How far through the first 3 months a VA is: 0–1, and the month it's in ("Month 2 of 3"). */
 function progress(since: string, endsOn: string): { share: number; month: number } {
   const start = new Date(since).getTime();
   const end = new Date(`${endsOn}T00:00:00Z`).getTime();
@@ -408,7 +408,7 @@ function progress(since: string, endsOn: string): { share: number; month: number
 
 /**
  * Client portal › VA (Request VA and Team): the VA agreement the client accepted, laid out like the VA portal's: the
- * terms at a glance, the full agreement on demand, and for each VA on their team where they are in the first 6 months
+ * terms at a glance, the full agreement on demand, and for each VA on their team where they are in the first 3 months
  * (maintenance fee plus $1/hr now, the maintenance fee alone after).
  */
 export function ClientVaAgreementCard() {
@@ -511,7 +511,7 @@ function Monthly({ cents }: { cents: number | null }) {
 }
 
 /**
- * One VA: where they are in the first 6 months (a six-step track and the day it ends), and what GoCWGL bills for them
+ * One VA: where they are in the first 3 months (a three-step track and the day it ends), and what GoCWGL bills for them
  * now and after.
  */
 function VaTile({ va, requests }: { va: TeamVa; requests: VaRequestOut[] }) {
