@@ -177,8 +177,12 @@ export function AdminSidebar() {
   const signOut = useSignOutConfirm();
   const me = useMe().data;
   const name = me?.fullName || me?.email || "";
+  // Leads (new bookers since you last opened Leads), Support, Job Postings, Clients, VAs, Status, Feedback, Survey, Forms and Billing come from the server (see menus API).
+  const server = useMenuCounts("admin", tab);
+  // VA rating stays out of the menu until the first client hires a VA (and stays in after that).
+  const hasVaHire = (server.vaHires ?? 0) > 0;
   // Settings › Team › Menus: only the menus this teammate may use are shown.
-  const can = (t: AdminTab) => !HIDDEN_TABS.has(t) && canUseMenu(me, TAB_MENU[t]) && (!SUPER_ADMIN_TABS.has(t) || isSuperAdmin(me)) && (!ADMIN_ONLY_TABS.has(t) || isStaffAdmin(me));
+  const can = (t: AdminTab) => !HIDDEN_TABS.has(t) && (t !== "feedback" || hasVaHire) && canUseMenu(me, TAB_MENU[t]) && (!SUPER_ADMIN_TABS.has(t) || isSuperAdmin(me)) && (!ADMIN_ONLY_TABS.has(t) || isStaffAdmin(me));
   const allowItems = (items: MenuItem[]) =>
     items
       .map((i) => (i.tabs ? { ...i, tab: i.tabs.find(can) ?? i.tab } : i))
@@ -195,8 +199,6 @@ export function AdminSidebar() {
   })).filter((g) => g.items.length);
   const flyouts = groups.flatMap((g) => g.items.filter(isFlyout));
 
-  // Leads (new bookers since you last opened Leads), Support, Job Postings, Clients, VAs, Status, Feedback, Survey, Forms and Billing come from the server (see menus API).
-  const server = useMenuCounts("admin", tab);
   // New Blueprint requests, on the Blueprint Requests menu.
   const newCrm = (useCrmRequests().data ?? []).filter((r) => r.status === "new").length;
   const counts: Partial<Record<string, number>> = { ...server, crm: newCrm };
