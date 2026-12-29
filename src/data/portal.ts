@@ -315,7 +315,7 @@ export const PORTAL_MENU: Array<{ title: string; items: PortalMenuEntry[] }> = [
       },
       {
         key: "vas",
-        label: "VA",
+        label: "Hire a VA",
         icon: "briefcase",
         description: "Your virtual assistant team and their work",
         groups: [
@@ -358,7 +358,7 @@ const PORTAL_MENU_PAGES: Array<{ item: PortalMenuItem; group: string; needsVa: b
   ),
 );
 
-/** The menu category a page belongs to ("VAs"), for the page kicker. */
+/** The menu category a page belongs to ("Hire a VA"), for the page kicker. */
 export const PORTAL_GROUP_OF: Partial<Record<PortalTab, string>> = Object.fromEntries(
   // Account is also opened from the profile button, so it keeps its own "My account" kicker.
   PORTAL_MENU_PAGES.filter((p) => p.item.tab !== "account").map((p) => [p.item.tab, p.group]),

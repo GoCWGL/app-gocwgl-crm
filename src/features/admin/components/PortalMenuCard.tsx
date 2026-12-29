@@ -32,14 +32,14 @@ const PACKAGES: Array<{ key: PackageKey; label: string; menu: string; on: string
   {
     key: "showVaPackages",
     label: "VA service",
-    menu: "The VA menu",
-    on: "They see the VA menu with Request VA and can ask GoCWGL for a VA. On when they signed up for a VA.",
-    off: "Hidden: no VA menu and no VA requests; requests they already sent and their VA team still show. Off when they applied for a Blueprint.",
+    menu: "The Hire a VA menu",
+    on: "They see the Hire a VA menu with Request VA and can ask GoCWGL for a VA. On when they signed up for a VA.",
+    off: "Hidden: no Hire a VA menu and no VA requests; requests they already sent and their VA team still show. Off when they applied for a Blueprint.",
     fallback: true,
   },
 ];
 
-/** Per-client switches for their portal: the System Blueprint menu, the Funnel menu, the VA menu and Beta tester. Sign-up sets CRM and VA from what the client picked. Each asks to confirm. */
+/** Per-client switches for their portal: the System Blueprint menu, the Funnel menu, the Hire a VA menu and Beta tester. Sign-up sets CRM and VA from what the client picked. Each asks to confirm. */
 export function PortalMenuCard({ contact: c }: { contact: ContactOut }) {
   const { update } = useAdmin();
   const canWrite = canWriteCrm(useMe().data);
