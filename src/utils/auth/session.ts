@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { User } from "@/utils/api/models";
 // The API client reads the token from this module; the import cycle is only between functions.
-import { api, refresh } from "@/utils/api/client";
+import { api, tryRefresh } from "@/utils/api/client";
 
 /**
  * The signed-in session, kept in memory only (never localStorage / sessionStorage).
@@ -122,12 +122,22 @@ export function isSuperAdmin(user: User | null | undefined): boolean {
 
 // ------------------------------------------------------------------ Restore and sign out
 
+/** Waits between tries when the server can't be reached on app load (about half a minute in all, e.g. an API restart). */
+const RESTORE_RETRY_MS = [1_000, 2_000, 4_000, 8_000, 15_000];
+
 /** On app load: trade the refresh cookie for an access token. Resolves false when nobody is signed in. */
 export async function restoreSession(): Promise<boolean> {
   if (state.status === "authenticated") return true;
-  const ok = await refresh();
-  if (!ok) clearSession();
-  return ok;
+  for (const wait of [...RESTORE_RETRY_MS, null]) {
+    const result = await tryRefresh();
+    if (result !== "unreachable") return result === "ok";
+    if (wait === null) break;
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    // Signed in (or out) another way while waiting, e.g. with the sign-in form.
+    if (state.status !== "loading") return getSession().status === "authenticated";
+  }
+  clearSession();
+  return false;
 }
 
 /** POST /auth/logout (with the CSRF header), then forget the session either way. */

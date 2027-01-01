@@ -8,9 +8,6 @@ export { ApiError };
 
 const BASE = "/api";
 
-/** One refresh at a time: refresh tokens are single-use, and a second concurrent refresh signs the device out. */
-let refreshing: Promise<boolean> | null = null;
-
 const csrf = () =>
   typeof document === "undefined" ? "" : decodeURIComponent(document.cookie.match(/(?:^|; )gocwgl_csrf=([^;]+)/)?.[1] ?? "");
 
@@ -20,29 +17,48 @@ export function setParentTokenRequester(fn: (() => Promise<boolean>) | null) {
   parentTokenRequester = fn;
 }
 
-export function refresh(): Promise<boolean> {
-  if (getSession().embedded) return parentTokenRequester ? parentTokenRequester() : Promise.resolve(false);
-  refreshing ??= fetch(`${BASE}/auth/refresh`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "X-CSRF-Token": csrf() },
-  })
-    .then(async (r) => {
-      if (!r.ok) {
-        clearSession();
-        return false;
-      }
-      const body = (await r.json()) as { data: SessionResponse };
-      setSession(body.data);
-      return true;
-    })
-    .catch(() => {
+/**
+ * `ended`: the API says there is no session any more. `unreachable`: no clear answer (offline, a restart, too many
+ * requests), so the refresh cookie may still be good and nobody should be signed out.
+ */
+export type RefreshResult = "ok" | "ended" | "unreachable";
+
+/** One refresh at a time in this tab. */
+let refreshing: Promise<RefreshResult> | null = null;
+
+/** And one at a time across tabs, so each tab sends the cookie the previous one just received. */
+const oneTabAtATime = async (task: () => Promise<RefreshResult>): Promise<RefreshResult> =>
+  navigator.locks ? navigator.locks.request("gocwgl:refresh", task) : task();
+
+async function requestRefresh(): Promise<RefreshResult> {
+  try {
+    const r = await fetch(`${BASE}/auth/refresh`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "X-CSRF-Token": csrf() },
+      // A hung request would hold the lock and keep every other tab waiting.
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (r.status === 401 || r.status === 403) {
       clearSession();
-      return false;
-    })
-    .finally(() => (refreshing = null));
+      return "ended";
+    }
+    if (!r.ok) return "unreachable";
+    const body = (await r.json()) as { data: SessionResponse };
+    setSession(body.data);
+    return "ok";
+  } catch {
+    return "unreachable";
+  }
+}
+
+export async function tryRefresh(): Promise<RefreshResult> {
+  if (getSession().embedded) return parentTokenRequester && (await parentTokenRequester()) ? "ok" : "ended";
+  refreshing ??= oneTabAtATime(requestRefresh).finally(() => (refreshing = null));
   return refreshing;
 }
+
+export const refresh = async (): Promise<boolean> => (await tryRefresh()) === "ok";
 
 /** Sign-in endpoints answer 401 for a wrong password or code; that must not trigger a refresh. */
 const NO_REFRESH = /^\/(auth\/(login|register|email|password\/(forgot|reset)|refresh|logout$)|invitations\/|public\/)/;
@@ -96,7 +112,12 @@ async function send(path: string, opts: RequestOptions, retry: boolean): Promise
     }
     throw new ApiError(0, "network", "Can't reach the server. Check your connection and try again.");
   }
-  if (res.status === 401 && retry && !NO_REFRESH.test(path) && (await refresh())) return send(path, opts, false);
+  if (res.status === 401 && retry && !NO_REFRESH.test(path)) {
+    const result = await tryRefresh();
+    if (result === "ok") return send(path, opts, false);
+    // Still signed in as far as we know: report a connection problem instead of signing out.
+    if (result === "unreachable") throw new ApiError(0, "network", "Can't reach the server. Check your connection and try again.");
+  }
   return res;
 }
 
